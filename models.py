@@ -1,4 +1,4 @@
-from datetime import datetime, UTC
+from datetime import datetime, timezone
 from pymongo import errors
 import uuid
 from database import get_db_collections
@@ -24,7 +24,7 @@ class UserModel:
                 'username': username,
                 'mobile': mobile,
                 'password': password,  # In production, hash this password
-                'created_at': datetime.now(UTC),
+                'created_at': datetime.now(timezone.utc),
                 'last_login': None,
                 'is_active': True
             }
@@ -57,7 +57,7 @@ class UserModel:
                 # Update last login
                 users_collection.update_one(
                     {'_id': user['_id']},
-                    {'$set': {'last_login': datetime.now(UTC)}}
+                    {'$set': {'last_login': datetime.now(timezone.utc)}}
                 )
                 return user, "Authentication successful"
             else:
@@ -100,8 +100,8 @@ class SessionModel:
             'session_id': session_id,
             'user_id': user_id,
             'username': username,
-            'created_at': datetime.now(UTC),
-            'last_activity': datetime.now(UTC),
+            'created_at': datetime.now(timezone.utc),
+            'last_activity': datetime.now(timezone.utc),
             'is_active': True,
             'chat_count': 0,
             'audio_interactions': 0
@@ -125,7 +125,7 @@ class SessionModel:
             try:
                 sessions_collection.update_one(
                     {'session_id': session_id},
-                    {'$set': {'last_activity': datetime.now(UTC)}}
+                    {'$set': {'last_activity': datetime.now(timezone.utc)}}
                 )
             except errors.PyMongoError as e:
                 print(f"Error updating session activity: {e}")
@@ -143,7 +143,7 @@ class SessionModel:
                     {
                         '$set': {
                             'is_active': False,
-                            'logged_out_at': datetime.now(UTC)
+                            'logged_out_at': datetime.now(timezone.utc)
                         }
                     }
                 )
@@ -181,7 +181,7 @@ class ChatModel:
         chat_data = {
             'session_id': session_id,
             'user_id': user_id,
-            'timestamp': datetime.now(UTC),
+            'timestamp': datetime.now(timezone.utc),
             'message': message,
             'message_type': message_type,  # 'user' or 'assistant'
             'response': response,
@@ -255,7 +255,7 @@ class AudioModel:
         audio_log = {
             'session_id': session_id,
             'user_id': user_id,
-            'timestamp': datetime.now(UTC),
+            'timestamp': datetime.now(timezone.utc),
             'audio_file_path': audio_file_path,
             'transcript': transcript,
             'language': language,

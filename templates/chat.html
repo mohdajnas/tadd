@@ -1,217 +1,318 @@
-{% extends "base.html" %}
-
-{% block content %}
-<link href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&display=swap" rel="stylesheet">
+{% extends "base.html" %} {% block content %}
+<link
+  href="https://fonts.googleapis.com/css2?family=Manjari:wght@400;700&family=Noto+Sans+Malayalam:wght@400;700&display=swap"
+  rel="stylesheet"
+/>
 
 <!-- Sidebar Overlay for Mobile -->
 <div class="sidebar-overlay" onclick="toggleSidebar()"></div>
 
 <div class="main-container">
-    <aside class="sidebar">
-        <div class="chat-history">
-            <h3>
-                Chat History
-                <i class="fas fa-moon" style="cursor: pointer;"></i>
-            </h3>
-            
-            <!-- Session Info -->
-            <div class="session-info" style="padding: 8px; background: #f9fafb; border-radius: 8px; margin-bottom: 12px; font-size: 11px; color: #6b7280;">
-                <div id="sessionStatus">Loading session info...</div>
-            </div>
-            
-            <button class="new-chat-btn" onclick="startNewChat()">
-                <i class="fas fa-plus"></i>
-                New Chat
-            </button>
-            
-            <div class="history-items">
-                {% for service in services %}
-                <div class="history-item" onclick="sendSuggestion('{{ service }}')">
-                    <span>{{ service }}</span>
-                    <i class="fas fa-external-link-alt"></i>
-                </div>
-                {% endfor %}
-            </div>
-            
-            <!-- Logout Button -->
-            <div style="margin-top: auto; padding-top: 16px;">
-                <a href="{{ url_for('auth.logout') }}" class="logout-btn" style="display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: #ef4444; color: white; text-decoration: none; border-radius: 6px; font-size: 14px;">
-                    <i class="fas fa-sign-out-alt"></i>
-                    <span>Logout</span>
-                </a>
-            </div>
-        </div>
-    </aside>
+  <aside class="sidebar">
+    <div class="chat-history">
+      <h3>
+        Chat History
+        <i class="fas fa-moon" style="cursor: pointer"></i>
+      </h3>
 
-    <main class="main-content">
-        <div class="chat-header">
-            <div style="display: flex; align-items: center;">
-                <!-- Mobile Sidebar Toggle -->
-                <button class="mobile-sidebar-toggle" onclick="toggleSidebar()" style="display: none; background: none; border: none; color: #6b7280; font-size: 18px; margin-right: 12px; cursor: pointer;">
-                    <i class="fas fa-bars"></i>
-                </button>
-                
-                <div class="chat-profile">
-                    <div class="profile-icon">T</div>
-                    <div class="profile-info">
-                        <h2>Thadhesh</h2>
-                        <p>Your voice, Their Actions</p>
-                    </div>
-                </div>
-            </div>
-            
-            <div style="display: flex; gap: 8px; align-items: center;">
-                <button id="audioLogsBtn" onclick="viewAudioLogs()" class="web-search-btn" style="background: #10b981;">
-                    <i class="fas fa-microphone"></i>
-                    <span class="desktop-only">Audio Logs</span>
-                </button>
-            </div>
-        </div>
+      <!-- Session Info -->
+      <div
+        class="session-info"
+        style="
+          padding: 8px;
+          background: #f9fafb;
+          border-radius: 8px;
+          margin-bottom: 12px;
+          font-size: 11px;
+          color: #6b7280;
+        "
+      >
+        <div id="sessionStatus">Loading session info...</div>
+      </div>
 
-        <div class="chat-area" id="chatArea">
-            <div class="message assistant-message">
-                <div class="profile-icon">T</div>
-                <div class="message-content">
-                    <p>Hello! I'm Thadhesh, your AI-powered assistant for Kerala Local Self-Government Department. I can help you with building permits, property tax queries, panchayat services, and municipality procedures based on the Panchayath Raj Act, Municipality Act, and Kerala Building Rules. How can I assist you today?</p>
-                    <div class="message-time">12:55 AM</div>
-                </div>
-            </div>
-        </div>
+      <button class="new-chat-btn" onclick="startNewChat()">
+        <i class="fas fa-plus"></i>
+        New Chat
+      </button>
 
-        <div class="chat-input-area">
-            <div style="font-size: 11px; color: #6b7280; text-align: right;" class="desktop-only">
-                <i class="fas fa-info-circle"></i>
-                <span id="aiDisclaimer">AI-powered assistant - May not reflect official legal opinion</span>
-            </div>
-            
-            <!-- Audio Recording Status -->
-            <div id="recordingStatus" style="display: none;">
-                <i class="fas fa-circle" style="animation: recordingPulse 1s infinite; color: #ef4444;"></i>
-                <span>Recording audio... Click microphone to stop</span>
-            </div>
-            
-            <div class="input-container">
-                <i class="fas fa-microphone" style="color: #6b7280; cursor: pointer;" onclick="toggleVoiceInput()" id="micButton"></i>
-                <input type="text" 
-                        class="chat-input" 
-                        placeholder="Ask in English or Malayalam..." 
-                        id="messageInput" 
-                        onkeypress="handleKeyPress(event)"
-                        data-placeholder-en="Ask in English or Malayalam..."
-                        data-placeholder-ml="ഇംഗ്ലീഷിലോ മലയാളത്തിലോ ചോദിക്കുക...">
-                <button class="send-btn" onclick="sendMessage()">
-                    <i class="fas fa-arrow-up"></i>
-                </button>
-            </div>
+      <div class="history-items">
+        {% for service in services %}
+        <div class="history-item" onclick="sendSuggestion('{{ service }}')">
+          <span>{{ service }}</span>
+          <i class="fas fa-external-link-alt"></i>
         </div>
-    </main>
+        {% endfor %}
+      </div>
+
+      <!-- Logout Button -->
+      <div style="margin-top: auto; padding-top: 16px">
+        <a
+          href="{{ url_for('auth.logout') }}"
+          class="logout-btn"
+          style="
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: #ef4444;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 14px;
+          "
+        >
+          <i class="fas fa-sign-out-alt"></i>
+          <span>Logout</span>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <div class="chat-header">
+      <div style="display: flex; align-items: center">
+        <!-- Mobile Sidebar Toggle -->
+        <button
+          class="mobile-sidebar-toggle"
+          onclick="toggleSidebar()"
+          style="
+            display: none;
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-size: 18px;
+            margin-right: 12px;
+            cursor: pointer;
+          "
+        >
+          <i class="fas fa-bars"></i>
+        </button>
+
+        <div class="chat-profile">
+          <div class="profile-icon">T</div>
+          <div class="profile-info">
+            <h2>Thadhesh</h2>
+            <p>Your voice, Their Actions</p>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: flex; gap: 8px; align-items: center">
+        <button
+          id="audioLogsBtn"
+          onclick="viewAudioLogs()"
+          class="web-search-btn"
+          style="background: #10b981"
+        >
+          <i class="fas fa-microphone"></i>
+          <span class="desktop-only">Audio Logs</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="chat-area" id="chatArea">
+      <div class="message assistant-message">
+        <div class="profile-icon">T</div>
+        <div class="message-content">
+          <p>
+            Hello! I'm Thadhesh, your AI-powered assistant for Kerala Local
+            Self-Government Department. I can help you with building permits,
+            property tax queries, panchayat services, and municipality
+            procedures based on the Panchayath Raj Act, Municipality Act, and
+            Kerala Building Rules. How can I assist you today?
+          </p>
+          <div class="message-time">12:55 AM</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-input-area">
+      <div
+        style="font-size: 11px; color: #6b7280; text-align: right"
+        class="desktop-only"
+      >
+        <i class="fas fa-info-circle"></i>
+        <span id="aiDisclaimer"
+          >AI-powered assistant - May not reflect official legal opinion</span
+        >
+      </div>
+
+      <!-- Audio Recording Status -->
+      <div id="recordingStatus" style="display: none">
+        <i
+          class="fas fa-circle"
+          style="animation: recordingPulse 1s infinite; color: #ef4444"
+        ></i>
+        <span>Recording audio... Click microphone to stop</span>
+      </div>
+
+      <div class="input-container">
+        <i
+          class="fas fa-microphone"
+          style="color: #6b7280; cursor: pointer"
+          onclick="toggleVoiceInput()"
+          id="micButton"
+        ></i>
+        <input
+          type="text"
+          class="chat-input"
+          placeholder="Ask in English or Malayalam..."
+          id="messageInput"
+          onkeypress="handleKeyPress(event)"
+          data-placeholder-en="Ask in English or Malayalam..."
+          data-placeholder-ml="ഇംഗ്ലീഷിലോ മലയാളത്തിലോ ചോദിക്കുക..."
+        />
+        <button class="send-btn" onclick="sendMessage()">
+          <i class="fas fa-arrow-up"></i>
+        </button>
+      </div>
+    </div>
+  </main>
 </div>
 
 <!-- Audio Logs Modal -->
-<div id="audioLogsModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
-    <div style="background: white; border-radius: 12px; padding: 24px; max-width: 600px; width: 90%; max-height: 80%; overflow-y: auto;">
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-            <h3 style="margin: 0;">Audio Interaction Logs</h3>
-            <button onclick="closeAudioLogs()" style="background: none; border: none; font-size: 18px; cursor: pointer; color: #6b7280;">
-                <i class="fas fa-times"></i>
-            </button>
-        </div>
-        <div id="audioLogsList">
-            Loading audio logs...
-        </div>
+<div
+  id="audioLogsModal"
+  style="
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+  "
+>
+  <div
+    style="
+      background: white;
+      border-radius: 12px;
+      padding: 24px;
+      max-width: 600px;
+      width: 90%;
+      max-height: 80%;
+      overflow-y: auto;
+    "
+  >
+    <div
+      style="
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      "
+    >
+      <h3 style="margin: 0">Audio Interaction Logs</h3>
+      <button
+        onclick="closeAudioLogs()"
+        style="
+          background: none;
+          border: none;
+          font-size: 18px;
+          cursor: pointer;
+          color: #6b7280;
+        "
+      >
+        <i class="fas fa-times"></i>
+      </button>
     </div>
+    <div id="audioLogsList">Loading audio logs...</div>
+  </div>
 </div>
 
 <style>
-/* Enhanced Chat Formatting Styles */
-.formatted-response {
-    font-family: 'Noto Sans', 'Noto Sans Malayalam', sans-serif;
+  /* Enhanced Chat Formatting Styles */
+  .formatted-response {
+    font-family: "Noto Sans", "Noto Sans Malayalam", sans-serif;
     line-height: 1.8;
     color: #374151;
-}
+  }
 
-:lang(ml) {
-    font-family: 'Noto Sans Malayalam', sans-serif;
+  :lang(ml) {
+    font-family: "Noto Sans Malayalam", sans-serif;
     font-size: 1.05em;
     line-height: 1.9;
-}
+  }
 
-.chat-paragraph {
+  .chat-paragraph {
     margin: 12px 0;
     line-height: 1.6;
-}
+  }
 
-.chat-heading {
+  .chat-heading {
     color: #1f2937;
     font-size: 16px;
     font-weight: 600;
     margin: 16px 0 8px 0;
     border-bottom: 2px solid #e5e7eb;
     padding-bottom: 4px;
-}
+  }
 
-.chat-list {
+  .chat-list {
     margin: 12px 0;
     padding-left: 0;
     list-style: none;
-}
+  }
 
-.chat-bullet {
+  .chat-bullet {
     margin: 8px 0;
     padding-left: 20px;
     position: relative;
     line-height: 1.5;
-}
+  }
 
-.chat-bullet::before {
+  .chat-bullet::before {
     content: "▸";
     color: #3b82f6;
     font-weight: bold;
     position: absolute;
     left: 0;
     top: 0;
-}
+  }
 
-.chat-steps {
+  .chat-steps {
     margin: 16px 0;
     background: #f8fafc;
     border-radius: 8px;
     padding: 12px;
-}
+  }
 
-.chat-step {
+  .chat-step {
     display: flex;
     gap: 12px;
     margin: 8px 0;
     align-items: flex-start;
-}
+  }
 
-.step-number {
+  .step-number {
     color: #3b82f6;
     font-weight: bold;
     min-width: 24px;
     flex-shrink: 0;
-}
+  }
 
-.chat-code {
+  .chat-code {
     background: #f3f4f6;
     border: 1px solid #e5e7eb;
     border-radius: 8px;
     padding: 16px;
     margin: 16px 0;
-    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+    font-family: "Fira Code", "Monaco", "Consolas", monospace;
     font-size: 14px;
     overflow-x: auto;
     line-height: 1.5;
-}
+  }
 
-.chat-code code {
+  .chat-code code {
     background: none;
     padding: 0;
     border-radius: 0;
-}
+  }
 
-.chat-note {
+  .chat-note {
     background: linear-gradient(135deg, #f0f9ff, #e0f2fe);
     border: 1px solid #bae6fd;
     border-radius: 8px;
@@ -219,28 +320,28 @@
     margin: 12px 0;
     font-size: 14px;
     color: #0369a1;
-}
+  }
 
-.chat-qa {
+  .chat-qa {
     background: #f9fafb;
     border-radius: 8px;
     padding: 12px;
     margin: 12px 0;
     border-left: 4px solid #3b82f6;
-}
+  }
 
-.chat-qa .question {
+  .chat-qa .question {
     color: #1e40af;
     display: block;
     margin-bottom: 8px;
-}
+  }
 
-.chat-qa .answer {
+  .chat-qa .answer {
     color: #374151;
     line-height: 1.5;
-}
+  }
 
-.source-reference {
+  .source-reference {
     font-size: 12px;
     color: #6b7280;
     margin-top: 12px;
@@ -251,16 +352,16 @@
     display: flex;
     align-items: center;
     gap: 6px;
-}
+  }
 
-.message-actions {
+  .message-actions {
     margin-top: 12px;
     display: flex;
     gap: 8px;
     align-items: center;
-}
+  }
 
-.action-btn {
+  .action-btn {
     background: none;
     border: none;
     color: #6b7280;
@@ -269,266 +370,268 @@
     border-radius: 4px;
     transition: all 0.2s ease;
     font-size: 14px;
-}
+  }
 
-.action-btn:hover {
+  .action-btn:hover {
     background: #f3f4f6;
     color: #374151;
-}
+  }
 
-.action-btn.positive.active {
+  .action-btn.positive.active {
     color: #10b981;
     background: #ecfdf5;
-}
+  }
 
-.action-btn.negative.active {
+  .action-btn.negative.active {
     color: #ef4444;
     background: #fef2f2;
-}
+  }
 
-.feedback-text {
+  .feedback-text {
     font-size: 12px;
     color: #9ca3af;
     margin-left: 8px;
-}
+  }
 
-.user-message {
+  .user-message {
     display: flex;
     justify-content: flex-end;
     margin-bottom: 16px;
-}
+  }
 
-.user-content {
+  .user-content {
     background: #3b82f6 !important;
     color: white !important;
     max-width: 70%;
     border-radius: 18px 18px 4px 18px;
     padding: 12px 16px;
-}
+  }
 
-.user-content .message-time {
+  .user-content .message-time {
     color: #bfdbfe !important;
-}
+  }
 
-code:not(.chat-code code) {
+  code:not(.chat-code code) {
     background: #f1f5f9;
     padding: 2px 4px;
     border-radius: 3px;
-    font-family: 'Fira Code', 'Monaco', 'Consolas', monospace;
+    font-family: "Fira Code", "Monaco", "Consolas", monospace;
     font-size: 0.9em;
     color: #1e293b;
-}
+  }
 
-strong[style*="color: #1e40af"] {
+  strong[style*="color: #1e40af"] {
     background: rgba(30, 64, 175, 0.1);
     padding: 1px 3px;
     border-radius: 3px;
-}
+  }
 
-.message {
+  .message {
     animation: fadeInUp 0.3s ease-out;
-}
+  }
 
-@keyframes fadeInUp {
+  @keyframes fadeInUp {
     from {
-        opacity: 0;
-        transform: translateY(20px);
+      opacity: 0;
+      transform: translateY(20px);
     }
     to {
-        opacity: 1;
-        transform: translateY(0);
+      opacity: 1;
+      transform: translateY(0);
     }
-}
+  }
 
-/* Notification animations */
-@keyframes slideInRight {
+  /* Notification animations */
+  @keyframes slideInRight {
     from {
-        transform: translateX(100%);
-        opacity: 0;
+      transform: translateX(100%);
+      opacity: 0;
     }
     to {
-        transform: translateX(0);
-        opacity: 1;
+      transform: translateX(0);
+      opacity: 1;
     }
-}
+  }
 
-@keyframes slideOutRight {
+  @keyframes slideOutRight {
     from {
-        transform: translateX(0);
-        opacity: 1;
+      transform: translateX(0);
+      opacity: 1;
     }
     to {
-        transform: translateX(100%);
-        opacity: 0;
+      transform: translateX(100%);
+      opacity: 0;
     }
-}
+  }
 
-.typing-indicator {
+  .typing-indicator {
     display: flex;
     gap: 4px;
     padding: 8px 0;
-}
+  }
 
-.typing-indicator span {
+  .typing-indicator span {
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: #6b7280;
     animation: typing 1.4s infinite;
-}
+  }
 
-.typing-indicator span:nth-child(2) {
+  .typing-indicator span:nth-child(2) {
     animation-delay: 0.2s;
-}
+  }
 
-.typing-indicator span:nth-child(3) {
+  .typing-indicator span:nth-child(3) {
     animation-delay: 0.4s;
-}
+  }
 
-@keyframes typing {
-    0%, 60%, 100% {
-        transform: translateY(0);
-        opacity: 0.7;
+  @keyframes typing {
+    0%,
+    60%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.7;
     }
     30% {
-        transform: translateY(-10px);
-        opacity: 1;
+      transform: translateY(-10px);
+      opacity: 1;
     }
-}
+  }
 
-.chat-input:disabled,
-.send-btn:disabled {
+  .chat-input:disabled,
+  .send-btn:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-}
+  }
 
-/* Audio Recording Styles */
-@keyframes recordingPulse {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
+  /* Audio Recording Styles */
+  @keyframes recordingPulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
     }
     50% {
-        opacity: 0.5;
-        transform: scale(0.9);
+      opacity: 0.5;
+      transform: scale(0.9);
     }
-}
+  }
 
-#micButton.recording {
+  #micButton.recording {
     color: #ef4444 !important;
     animation: pulse 1.5s ease-in-out infinite;
     transform-origin: center;
-}
+  }
 
-@keyframes pulse {
-    0%, 100% {
-        opacity: 1;
-        transform: scale(1);
+  @keyframes pulse {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
     }
     50% {
-        opacity: 0.7;
-        transform: scale(1.1);
+      opacity: 0.7;
+      transform: scale(1.1);
     }
-}
+  }
 
-
-.fa-microphone {
+  .fa-microphone {
     transition: all 0.2s ease;
     cursor: pointer;
-}
+  }
 
-.fa-microphone:hover {
+  .fa-microphone:hover {
     color: #3b82f6 !important;
     transform: scale(1.1);
-}
+  }
 
-.fa-microphone:active {
+  .fa-microphone:active {
     transform: scale(0.95);
-}
+  }
 
-.input-container.recording {
+  .input-container.recording {
     border: 2px solid #ef4444;
     box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
-}
+  }
 
-
-@media (max-width: 768px) {
+  @media (max-width: 768px) {
     .chat-heading {
-        font-size: 15px;
+      font-size: 15px;
     }
-    
+
     .chat-paragraph {
-        font-size: 14px;
-        margin: 10px 0;
+      font-size: 14px;
+      margin: 10px 0;
     }
-    
+
     .chat-bullet {
-        font-size: 14px;
-        padding-left: 16px;
+      font-size: 14px;
+      padding-left: 16px;
     }
-    
+
     .chat-code {
-        font-size: 13px;
-        padding: 12px;
+      font-size: 13px;
+      padding: 12px;
     }
-    
+
     .user-content {
-        max-width: 85%;
+      max-width: 85%;
     }
-    
+
     .source-reference {
-        font-size: 11px;
+      font-size: 11px;
     }
-    
+
     #recordingStatus {
-        display: none;
-        padding: 12px 16px;
-        background: linear-gradient(135deg, #fee 0%, #fdd 100%);
-        border: 2px solid #ef4444;
-        border-radius: 8px;
-        margin-bottom: 12px;
-        color: #dc2626;
-        font-size: 14px;
-        font-weight: 500;
-        animation: slideDown 0.3s ease-out;
-        box-shadow: 0 4px 6px rgba(239, 68, 68, 0.1);
+      display: none;
+      padding: 12px 16px;
+      background: linear-gradient(135deg, #fee 0%, #fdd 100%);
+      border: 2px solid #ef4444;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      color: #dc2626;
+      font-size: 14px;
+      font-weight: 500;
+      animation: slideDown 0.3s ease-out;
+      box-shadow: 0 4px 6px rgba(239, 68, 68, 0.1);
     }
 
     #recordingStatus.malayalam {
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
-    border-color: #3b82f6;
-    color: #1e40af;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border-color: #3b82f6;
+      color: #1e40af;
     }
 
     /* Malayalam text support */
     .malayalam-text {
-        font-family: 'Noto Sans Malayalam', 'Manjari', sans-serif;
-        font-size: 1.1em;
-        line-height: 1.8;
+      font-family: "Noto Sans Malayalam", "Manjari", sans-serif;
+      font-size: 1.1em;
+      line-height: 1.8;
     }
 
     /* Microphone button states */
     #micButton.recording.malayalam {
-        color: #3b82f6 !important;
+      color: #3b82f6 !important;
     }
-    
-    #micButton.recording {
-        font-size: 18px;
-    }
-}
 
-@keyframes slideDown {
+    #micButton.recording {
+      font-size: 18px;
+    }
+  }
+
+  @keyframes slideDown {
     from {
-        opacity: 0;
-        transform: translateY(-10px);
+      opacity: 0;
+      transform: translateY(-10px);
     }
     to {
-        opacity: 1;
-        transform: translateY(0);
+      opacity: 1;
+      transform: translateY(0);
     }
-}
+  }
 
-.audio-processing {
+  .audio-processing {
     display: inline-block;
     width: 20px;
     height: 20px;
@@ -537,375 +640,491 @@ strong[style*="color: #1e40af"] {
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-left: 8px;
-}
+  }
 
-@keyframes spin {
-    0% { transform: rotate(0deg); }
-    100% { transform: rotate(360deg); }
-}
-
-</style>
-{% endblock %}
-
-{% block extra_js %}
-<script>
-// ============================================================================
-// GLOBAL VARIABLES (Update this section)
-// ============================================================================
-let currentLanguage = 'english';
-let isListening = false;
-let recognition = null;
-let mediaRecorder = null;
-let audioChunks = [];
-let recordingStream = null;
-let speechRecognitionResult = null;
-let speechRecognitionCompleted = false;
-let detectedAudioLanguage = 'en-US'; // NEW: Track detected audio language
-
-// ============================================================================
-// ENHANCED LANGUAGE DETECTION FUNCTION
-// ============================================================================
-function detectLanguageFromText(text) {
-    if (!text || !text.trim()) {
-        console.log('[LANG DETECT] Empty text, defaulting to ml-IN');
-        return 'ml-IN';
+  @keyframes spin {
+    0% {
+      transform: rotate(0deg);
     }
-    
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+</style>
+{% endblock %} {% block extra_js %}
+<script>
+  // ============================================================================
+  // GLOBAL VARIABLES (Update this section)
+  // ============================================================================
+  let currentLanguage = "english";
+  let isListening = false;
+  let recognition = null;
+  let mediaRecorder = null;
+  let audioChunks = [];
+  let recordingStream = null;
+  let speechRecognitionResult = null;
+  let speechRecognitionCompleted = false;
+  let detectedAudioLanguage = "en-US"; // NEW: Track detected audio language
+
+  // ============================================================================
+  // ENHANCED LANGUAGE DETECTION FUNCTION
+  // ============================================================================
+  function detectLanguageFromText(text) {
+    if (!text || !text.trim()) {
+      console.log("[LANG DETECT] Empty text, defaulting to ml-IN");
+      return "ml-IN";
+    }
+
     const cleanText = text.trim();
-    console.log('[LANG DETECT] Analyzing:', cleanText);
-    
+    console.log("[LANG DETECT] Analyzing:", cleanText);
+
     // 1. Check for Malayalam Unicode characters (most reliable)
     const malayalamPattern = /[\u0D00-\u0D7F]/;
     const malayalamChars = (cleanText.match(malayalamPattern) || []).length;
-    
+
     // 2. Check for English letters
     const englishPattern = /[a-zA-Z]/;
     const englishChars = (cleanText.match(englishPattern) || []).length;
-    
-    console.log('[LANG DETECT] Malayalam chars:', malayalamChars, 'English chars:', englishChars);
-    
+
+    console.log(
+      "[LANG DETECT] Malayalam chars:",
+      malayalamChars,
+      "English chars:",
+      englishChars
+    );
+
     // If Malayalam characters present, it's Malayalam
     if (malayalamChars > 0) {
-        console.log('[LANG DETECT] ✅ Malayalam detected (Unicode)');
-        return 'ml-IN';
+      console.log("[LANG DETECT] ✅ Malayalam detected (Unicode)");
+      return "ml-IN";
     }
-    
+
     // 3. Check for common Malayalam words (transliterated)
     const malayalamWords = [
-        'namaskaram', 'entha', 'engane', 'panchayat', 'panchayath',
-        'sarkar', 'sarkkar', 'anumathi', 'anumati', 'venam', 'vendath',
-        'നമസàµà´•à´¾à´°à´‚', 'à´Žà´¨àµà´¤à´¾à´£àµ', 'à´Žà´™àµà´™à´¨àµ†', 'à´ªà´žàµà´šà´¾à´¯à´¤àµà´¤àµ',
-        'à´¸àµ¼à´•àµà´•à´¾àµ¼', 'à´…à´¨àµà´®à´¤à´¿', 'à´µàµ‡à´£à´‚', 'à´µàµ‡à´£à´¤àµ'
+      "namaskaram",
+      "entha",
+      "engane",
+      "panchayat",
+      "panchayath",
+      "sarkar",
+      "sarkkar",
+      "anumathi",
+      "anumati",
+      "venam",
+      "vendath",
+      "നമസàµà´•à´¾à´°à´‚",
+      "à´Žà´¨àµà´¤à´¾à´£àµ",
+      "à´Žà´™àµà´™à´¨àµ†",
+      "à´ªà´žàµà´šà´¾à´¯à´¤àµà´¤àµ",
+      "à´¸àµ¼à´•àµà´•à´¾àµ¼",
+      "à´…à´¨àµà´®à´¤à´¿",
+      "à´µàµ‡à´£à´‚",
+      "à´µàµ‡à´£à´¤àµ",
     ];
-    
+
     const textLower = cleanText.toLowerCase();
-    const foundMalayalamWords = malayalamWords.filter(word => 
-        textLower.includes(word.toLowerCase())
+    const foundMalayalamWords = malayalamWords.filter((word) =>
+      textLower.includes(word.toLowerCase())
     );
-    
+
     if (foundMalayalamWords.length > 0) {
-        console.log('[LANG DETECT] ✅ Malayalam detected (keywords):', foundMalayalamWords);
-        return 'ml-IN';
+      console.log(
+        "[LANG DETECT] ✅ Malayalam detected (keywords):",
+        foundMalayalamWords
+      );
+      return "ml-IN";
     }
-    
+
     // 4. Check for common English words
     const englishWords = [
-        'hello', 'hi', 'what', 'how', 'where', 'when', 'who', 'why',
-        'the', 'is', 'are', 'can', 'could', 'would', 'should',
-        'panchayat', 'government', 'permit', 'tax', 'building'
+      "hello",
+      "hi",
+      "what",
+      "how",
+      "where",
+      "when",
+      "who",
+      "why",
+      "the",
+      "is",
+      "are",
+      "can",
+      "could",
+      "would",
+      "should",
+      "panchayat",
+      "government",
+      "permit",
+      "tax",
+      "building",
     ];
-    
-    const foundEnglishWords = englishWords.filter(word => 
-        textLower.includes(word)
+
+    const foundEnglishWords = englishWords.filter((word) =>
+      textLower.includes(word)
     );
-    
+
     if (foundEnglishWords.length >= 2) {
-        console.log('[LANG DETECT] ✅ English detected (keywords):', foundEnglishWords);
-        return 'en-US';
+      console.log(
+        "[LANG DETECT] ✅ English detected (keywords):",
+        foundEnglishWords
+      );
+      return "en-US";
     }
-    
+
     // 5. Ratio-based detection
     const totalChars = cleanText.length;
     if (totalChars > 0) {
-        const englishRatio = englishChars / totalChars;
-        
-        // If more than 70% English characters, assume English
-        if (englishRatio > 0.7) {
-            console.log('[LANG DETECT] ✅ English detected (ratio):', englishRatio);
-            return 'en-US';
-        }
-        
-        // If less than 30% English, assume Malayalam
-        if (englishRatio < 0.3) {
-            console.log('[LANG DETECT] ✅ Malayalam detected (ratio):', englishRatio);
-            return 'ml-IN';
-        }
+      const englishRatio = englishChars / totalChars;
+
+      // If more than 70% English characters, assume English
+      if (englishRatio > 0.7) {
+        console.log("[LANG DETECT] ✅ English detected (ratio):", englishRatio);
+        return "en-US";
+      }
+
+      // If less than 30% English, assume Malayalam
+      if (englishRatio < 0.3) {
+        console.log(
+          "[LANG DETECT] ✅ Malayalam detected (ratio):",
+          englishRatio
+        );
+        return "ml-IN";
+      }
     }
-    
+
     // 6. Default based on current UI language setting
     const currentUILang = getCurrentLanguage();
-    const defaultLang = currentUILang === 'malayalam' ? 'ml-IN' : 'en-US';
-    console.log('[LANG DETECT] ⚠️ Ambiguous, using UI language:', defaultLang);
+    const defaultLang = currentUILang === "malayalam" ? "ml-IN" : "en-US";
+    console.log("[LANG DETECT] ⚠️ Ambiguous, using UI language:", defaultLang);
     return defaultLang;
-}
+  }
 
-// ============================================================================
-// IMPROVED SPEECH RECOGNITION INITIALIZATION
-// ============================================================================
-if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  // ============================================================================
+  // IMPROVED SPEECH RECOGNITION INITIALIZATION
+  // ============================================================================
+  if ("webkitSpeechRecognition" in window || "SpeechRecognition" in window) {
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
     recognition = new SpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = false;
     recognition.maxAlternatives = 3; // Get multiple alternatives
-    
+
     // Start with Malayalam as default, but will try English as fallback
-    recognition.lang = 'ml-IN';
-    
-    recognition.onresult = function(event) {
-        console.log('[SPEECH] Raw results:', event.results);
-        
-        // Get best transcript from all alternatives
-        let bestTranscript = '';
-        let bestConfidence = 0;
-        let detectedLang = 'ml-IN';
-        
-        // Check all alternatives to find best match
-        for (let i = 0; i < event.results[0].length; i++) {
-            const alternative = event.results[0][i];
-            const transcript = alternative.transcript;
-            const confidence = alternative.confidence;
-            
-            console.log(`[SPEECH] Alternative ${i}:`, transcript, 'confidence:', confidence);
-            
-            // Detect language from transcript
-            const langDetected = detectLanguageFromText(transcript);
-            
-            // Prefer result that matches expected language
-            const langBonus = (langDetected === recognition.lang) ? 0.1 : 0;
-            const adjustedConfidence = confidence + langBonus;
-            
-            if (adjustedConfidence > bestConfidence) {
-                bestConfidence = adjustedConfidence;
-                bestTranscript = transcript;
-                detectedLang = langDetected;
-            }
-        }
-        
-        speechRecognitionResult = bestTranscript;
-        speechRecognitionCompleted = true;
-        detectedAudioLanguage = detectedLang;
-        
-        document.getElementById('messageInput').value = bestTranscript;
-        
-        console.log('[SPEECH] ✅ Best result:', bestTranscript);
-        console.log('[SPEECH] Confidence:', bestConfidence);
-        console.log('[SPEECH] Detected language:', detectedLang);
-        
-        stopListening();
-    };
-    
-    recognition.onerror = function(event) {
-        console.error('[SPEECH] Error:', event.error);
-        speechRecognitionCompleted = true;
-        
-        // If language not supported or no speech, try switching language
-        if (event.error === 'language-not-supported' || event.error === 'no-speech') {
-            const currentLang = recognition.lang;
-            const newLang = currentLang === 'ml-IN' ? 'en-US' : 'ml-IN';
-            
-            console.log('[SPEECH] Switching from', currentLang, 'to', newLang);
-            recognition.lang = newLang;
-            
-            // Don't show error if we can retry
-            if (event.error === 'language-not-supported') {
-                showNotification(`Trying ${newLang === 'en-US' ? 'English' : 'Malayalam'} recognition...`, 'info');
-                // Auto-retry with new language
-                if (!isListening) {
-                    setTimeout(() => startListening(), 500);
-                }
-                return;
-            }
-        }
-        
-        const errorMessages = {
-            'no-speech': 'No speech detected. Please speak clearly and try again.',
-            'audio-capture': 'Microphone not accessible. Please check permissions.',
-            'not-allowed': 'Microphone permission denied. Please allow microphone access.',
-            'network': 'Network error. Please check your connection.',
-            'aborted': 'Speech recognition aborted.'
-        };
-        
-        const userMessage = errorMessages[event.error] || 'Speech recognition error. Please try again.';
-        showNotification(userMessage, 'error');
-        stopListening();
-    };
-    
-    recognition.onend = function() {
-        console.log('[SPEECH] Recognition ended');
-        speechRecognitionCompleted = true;
-        if (isListening) {
-            stopListening();
-        }
-    };
-}
+    recognition.lang = "ml-IN";
 
+    recognition.onresult = function (event) {
+      console.log("[SPEECH] Raw results:", event.results);
 
-// ============================================================================
-// IMPROVED: MEDIARECORDER INITIALIZATION
-// ============================================================================
-function initializeMediaRecorder() {
+      // Get best transcript from all alternatives
+      let bestTranscript = "";
+      let bestConfidence = 0;
+      let detectedLang = "ml-IN";
+
+      // Check all alternatives to find best match
+      for (let i = 0; i < event.results[0].length; i++) {
+        const alternative = event.results[0][i];
+        const transcript = alternative.transcript;
+        const confidence = alternative.confidence;
+
+        console.log(
+          `[SPEECH] Alternative ${i}:`,
+          transcript,
+          "confidence:",
+          confidence
+        );
+
+        // Detect language from transcript
+        const langDetected = detectLanguageFromText(transcript);
+
+        // Prefer result that matches expected language
+        const langBonus = langDetected === recognition.lang ? 0.1 : 0;
+        const adjustedConfidence = confidence + langBonus;
+
+        if (adjustedConfidence > bestConfidence) {
+          bestConfidence = adjustedConfidence;
+          bestTranscript = transcript;
+          detectedLang = langDetected;
+        }
+      }
+
+      speechRecognitionResult = bestTranscript;
+      speechRecognitionCompleted = true;
+      detectedAudioLanguage = detectedLang;
+
+      document.getElementById("messageInput").value = bestTranscript;
+
+      console.log("[SPEECH] ✅ Best result:", bestTranscript);
+      console.log("[SPEECH] Confidence:", bestConfidence);
+      console.log("[SPEECH] Detected language:", detectedLang);
+
+      stopListening();
+    };
+
+    recognition.onerror = function (event) {
+      console.error("[SPEECH] Error:", event.error);
+      speechRecognitionCompleted = true;
+
+      // If language not supported or no speech, try switching language
+      if (
+        event.error === "language-not-supported" ||
+        event.error === "no-speech"
+      ) {
+        const currentLang = recognition.lang;
+        const newLang = currentLang === "ml-IN" ? "en-US" : "ml-IN";
+
+        console.log("[SPEECH] Switching from", currentLang, "to", newLang);
+        recognition.lang = newLang;
+
+        // Don't show error if we can retry
+        if (event.error === "language-not-supported") {
+          showNotification(
+            `Trying ${
+              newLang === "en-US" ? "English" : "Malayalam"
+            } recognition...`,
+            "info"
+          );
+          // Auto-retry with new language
+          if (!isListening) {
+            setTimeout(() => startListening(), 500);
+          }
+          return;
+        }
+      }
+
+      const errorMessages = {
+        "no-speech": "No speech detected. Please speak clearly and try again.",
+        "audio-capture": "Microphone not accessible. Please check permissions.",
+        "not-allowed":
+          "Microphone permission denied. Please allow microphone access.",
+        network: "Network error. Please check your connection.",
+        aborted: "Speech recognition aborted.",
+      };
+
+      const userMessage =
+        errorMessages[event.error] ||
+        "Speech recognition error. Please try again.";
+      showNotification(userMessage, "error");
+      stopListening();
+    };
+
+    recognition.onend = function () {
+      console.log("[SPEECH] Recognition ended");
+      speechRecognitionCompleted = true;
+      if (isListening) {
+        stopListening();
+      }
+    };
+  }
+
+  // ============================================================================
+  // IMPROVED: MEDIARECORDER INITIALIZATION
+  // ============================================================================
+  function initializeMediaRecorder() {
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        console.warn('[AUDIO] MediaDevices API not supported');
-        showNotification('Audio recording not supported in this browser', 'error');
-        return;
+      console.warn("[AUDIO] MediaDevices API not supported");
+      showNotification(
+        "Audio recording not supported in this browser",
+        "error"
+      );
+      return;
     }
-    
-    navigator.mediaDevices.getUserMedia({ 
+
+    navigator.mediaDevices
+      .getUserMedia({
         audio: {
-            echoCancellation: true,
-            noiseSuppression: true,
-            autoGainControl: true,
-            sampleRate: 48000,
-            channelCount: 1
-        } 
-    })
-    .then(function(stream) {
+          echoCancellation: true,
+          noiseSuppression: true,
+          autoGainControl: true,
+          sampleRate: 48000,
+          channelCount: 1,
+        },
+      })
+      .then(function (stream) {
         recordingStream = stream;
-        
+
         // Try best supported format
         const mimeTypes = [
-            'audio/webm;codecs=opus',
-            'audio/webm',
-            'audio/ogg;codecs=opus',
-            'audio/mp4',
-            'audio/ogg'
+          "audio/webm;codecs=opus",
+          "audio/webm",
+          "audio/ogg;codecs=opus",
+          "audio/mp4",
+          "audio/ogg",
         ];
-        
-        let mimeType = mimeTypes.find(type => MediaRecorder.isTypeSupported(type)) || 'audio/webm';
-        console.log('[AUDIO] Using MIME type:', mimeType);
-        
+
+        let mimeType =
+          mimeTypes.find((type) => MediaRecorder.isTypeSupported(type)) ||
+          "audio/webm";
+        console.log("[AUDIO] Using MIME type:", mimeType);
+
         mediaRecorder = new MediaRecorder(stream, {
-            mimeType: mimeType,
-            audioBitsPerSecond: 128000
+          mimeType: mimeType,
+          audioBitsPerSecond: 128000,
         });
-        
-        mediaRecorder.ondataavailable = function(event) {
-            if (event.data && event.data.size > 0) {
-                audioChunks.push(event.data);
-                console.log('[AUDIO] Chunk received:', event.data.size, 'bytes');
-            }
-        };
-        
-        mediaRecorder.onstop = function() {
-            console.log('[AUDIO] Recording stopped, processing...');
-            
-            setTimeout(() => {
-                if (audioChunks.length > 0) {
-                    const audioBlob = new Blob(audioChunks, { type: mimeType });
-                    console.log('[AUDIO] Created blob:', audioBlob.size, 'bytes');
-                    
-                    if (audioBlob.size > 1000) {
-                        uploadAudioForLogging(audioBlob);
-                    } else {
-                        console.warn('[AUDIO] Blob too small');
-                        showNotification('Recording too short. Please speak for at least 2 seconds.', 'error');
-                    }
-                    
-                    audioChunks = [];
-                } else {
-                    console.warn('[AUDIO] No chunks received');
-                    showNotification('No audio recorded. Please check microphone permissions.', 'error');
-                }
-            }, 200);
-        };
-        
-        console.log('[AUDIO] âœ… MediaRecorder initialized successfully');
-    })
-    .catch(function(err) {
-        console.error('[AUDIO] Microphone access error:', err);
-        showNotification('Could not access microphone: ' + err.message, 'error');
-    });
-}
 
-// ============================================================================
-// IMPROVED: AUDIO UPLOAD WITH LANGUAGE DETECTION
-// ============================================================================
-function uploadAudioForLogging(audioBlob) {
-    const reader = new FileReader();
-    
-    reader.onloadend = function() {
-        const base64Audio = reader.result;
-        const transcript = speechRecognitionResult || '';
-        
-        // Determine language for server-side transcription
-        const serverLanguage = detectedAudioLanguage || 
-                              (currentLanguage === 'malayalam' ? 'ml-IN' : 'en-US');
-        
-        console.log('[UPLOAD] Uploading audio');
-        console.log('[UPLOAD] Transcript from browser:', transcript);
-        console.log('[UPLOAD] Detected language:', serverLanguage);
-        console.log('[UPLOAD] Audio size:', audioBlob.size, 'bytes');
-        
-        fetch('/api/upload_audio', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-                audio_data: base64Audio,
-                transcript: transcript,
-                language: serverLanguage,
-                use_speech_recognition: true,
-                browser_detected_language: detectedAudioLanguage
-            })
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                console.log('[UPLOAD] ✓ Success:', data.audio_log_id);
-                
-                // Use server transcription if browser didn't get it
-                if (!speechRecognitionResult && data.server_transcription) {
-                    console.log('[UPLOAD] Using server transcription:', data.server_transcription);
-                    document.getElementById('messageInput').value = data.server_transcription;
-                    showNotification('Audio transcribed successfully', 'success');
-                }
-                
-                loadSessionInfo();
+        mediaRecorder.ondataavailable = function (event) {
+          if (event.data && event.data.size > 0) {
+            audioChunks.push(event.data);
+            console.log("[AUDIO] Chunk received:", event.data.size, "bytes");
+          }
+        };
+
+        mediaRecorder.onstop = function () {
+          console.log("[AUDIO] Recording stopped, processing...");
+
+          setTimeout(() => {
+            if (audioChunks.length > 0) {
+              const audioBlob = new Blob(audioChunks, { type: mimeType });
+              console.log("[AUDIO] Created blob:", audioBlob.size, "bytes");
+
+              if (audioBlob.size > 1000) {
+                uploadAudioForLogging(audioBlob);
+              } else {
+                console.warn("[AUDIO] Blob too small");
+                showNotification(
+                  "Recording too short. Please speak for at least 2 seconds.",
+                  "error"
+                );
+              }
+
+              audioChunks = [];
             } else {
-                console.error('[UPLOAD] Failed:', data.message);
-                showNotification('Audio upload failed: ' + data.message, 'error');
+              console.warn("[AUDIO] No chunks received");
+              showNotification(
+                "No audio recorded. Please check microphone permissions.",
+                "error"
+              );
             }
+          }, 200);
+        };
+
+        console.log("[AUDIO] âœ… MediaRecorder initialized successfully");
+      })
+      .catch(function (err) {
+        console.error("[AUDIO] Microphone access error:", err);
+        showNotification(
+          "Could not access microphone: " + err.message,
+          "error"
+        );
+      });
+  }
+
+  // ============================================================================
+  // IMPROVED: AUDIO UPLOAD WITH LANGUAGE DETECTION
+  // ============================================================================
+  function uploadAudioForLogging(audioBlob) {
+    const reader = new FileReader();
+
+    reader.onloadend = function () {
+      const base64Audio = reader.result;
+      const transcript = speechRecognitionResult || "";
+
+      // Determine language for server-side transcription
+      const serverLanguage =
+        detectedAudioLanguage ||
+        (currentLanguage === "malayalam" ? "ml-IN" : "en-US");
+
+      console.log("[UPLOAD] Uploading audio");
+      console.log("[UPLOAD] Transcript from browser:", transcript);
+      console.log("[UPLOAD] Detected language:", serverLanguage);
+      console.log("[UPLOAD] Audio size:", audioBlob.size, "bytes");
+
+      // Show 'thinking...' animation in chat
+      const chatArea = document.getElementById("chatArea");
+      const thinkingDiv = document.createElement("div");
+      thinkingDiv.className = "message assistant-message loading-message";
+      thinkingDiv.id = "thinking-message";
+      thinkingDiv.innerHTML = `
+        <div class="profile-icon">T</div>
+        <div class="message-content">
+          <div class="typing-indicator">
+            <span></span><span></span><span></span>
+          </div>
+          <div style="margin-top:8px;color:#6b7280;font-size:14px;">Thinking…</div>
+        </div>
+      `;
+      chatArea.appendChild(thinkingDiv);
+      chatArea.scrollTop = chatArea.scrollHeight;
+
+      fetch("/api/upload_audio", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          audio_data: base64Audio,
+          transcript: transcript,
+          language: serverLanguage,
+          use_speech_recognition: true,
+          browser_detected_language: detectedAudioLanguage,
+        }),
+      })
+        .then((res) => res.json())
+        .then((data) => {
+          // Remove 'thinking...' animation
+          if (thinkingDiv && thinkingDiv.parentNode) {
+            thinkingDiv.parentNode.removeChild(thinkingDiv);
+          }
+          if (data.success) {
+            // Show the transcript (user's recognized audio input)
+            if (data.transcription) {
+              addMessageToChat(data.transcription, "user");
+            }
+            // Show the assistant's/bot's response (as in /api/chat)
+            if (data.message) {
+              const sourceRef =
+                data.num_sources && data.num_sources > 0
+                  ? data.source_reference
+                  : null;
+              addMessageToChat(
+                data.message,
+                "assistant",
+                data.timestamp,
+                sourceRef
+              );
+            }
+          } else {
+            showNotification(data.message || "Audio upload failed", "error");
+          }
         })
-        .catch(error => {
-            console.error('[UPLOAD] Error:', error);
-            showNotification('Error uploading audio', 'error');
+        .catch((error) => {
+          // Remove 'thinking...' animation
+          if (thinkingDiv && thinkingDiv.parentNode) {
+            thinkingDiv.parentNode.removeChild(thinkingDiv);
+          }
+          console.error("[UPLOAD] Error:", error);
+          showNotification("Error uploading audio", "error");
         });
     };
-    
-    reader.onerror = function(error) {
-        console.error('[UPLOAD] FileReader error:', error);
-        showNotification('Error processing audio', 'error');
-    };
-    
-    reader.readAsDataURL(audioBlob);
-}
 
-// ============================================================================
-// NOTIFICATION SYSTEM
-// ============================================================================
-function showNotification(message, type = 'info') {
-    const notificationDiv = document.createElement('div');
+    reader.onerror = function (error) {
+      console.error("[UPLOAD] FileReader error:", error);
+      showNotification("Error processing audio", "error");
+    };
+
+    reader.readAsDataURL(audioBlob);
+  }
+
+  // ============================================================================
+  // NOTIFICATION SYSTEM
+  // ============================================================================
+  function showNotification(message, type = "info") {
+    const notificationDiv = document.createElement("div");
     notificationDiv.style.cssText = `
         position: fixed;
         top: 80px;
         right: 20px;
         padding: 12px 20px;
-        background: ${type === 'error' ? '#fee' : type === 'success' ? '#efe' : '#eef'};
-        border: 1px solid ${type === 'error' ? '#fcc' : type === 'success' ? '#cfc' : '#ccf'};
+        background: ${
+          type === "error" ? "#fee" : type === "success" ? "#efe" : "#eef"
+        };
+        border: 1px solid ${
+          type === "error" ? "#fcc" : type === "success" ? "#cfc" : "#ccf"
+        };
         border-radius: 8px;
-        color: ${type === 'error' ? '#c33' : type === 'success' ? '#3c3' : '#33c'};
+        color: ${
+          type === "error" ? "#c33" : type === "success" ? "#3c3" : "#33c"
+        };
         font-size: 14px;
         z-index: 10000;
         animation: slideInRight 0.3s ease-out;
@@ -913,257 +1132,262 @@ function showNotification(message, type = 'info') {
     `;
     notificationDiv.textContent = message;
     document.body.appendChild(notificationDiv);
-    
+
     setTimeout(() => {
-        notificationDiv.style.animation = 'slideOutRight 0.3s ease-in';
-        setTimeout(() => notificationDiv.remove(), 300);
+      notificationDiv.style.animation = "slideOutRight 0.3s ease-in";
+      setTimeout(() => notificationDiv.remove(), 300);
     }, 3000);
-}
+  }
 
-// ============================================================================
-// VOICE INPUT CONTROLS
-// ============================================================================
-function toggleVoiceInput() {
+  // ============================================================================
+  // VOICE INPUT CONTROLS
+  // ============================================================================
+  function toggleVoiceInput() {
     if (!recognition && !mediaRecorder) {
-        showNotification('Voice input is not supported in your browser.', 'error');
-        return;
+      showNotification(
+        "Voice input is not supported in your browser.",
+        "error"
+      );
+      return;
     }
-    
-    if (isListening) {
-        stopListening();
-    } else {
-        const input = document.getElementById('messageInput');
-        if (input.disabled) {
-            showNotification('Please wait for the current response to complete.', 'error');
-            return;
-        }
-        startListening();
-    }
-}
 
-// ============================================================================
-// IMPROVED: START LISTENING WITH DYNAMIC LANGUAGE
-// ============================================================================
-function startListening() {
+    if (isListening) {
+      stopListening();
+    } else {
+      const input = document.getElementById("messageInput");
+      if (input.disabled) {
+        showNotification(
+          "Please wait for the current response to complete.",
+          "error"
+        );
+        return;
+      }
+      startListening();
+    }
+  }
+
+  // ============================================================================
+  // IMPROVED: START LISTENING WITH DYNAMIC LANGUAGE
+  // ============================================================================
+  function startListening() {
     if (isListening) return;
-    
-    console.log('[VOICE] Starting recording...');
+
+    console.log("[VOICE] Starting recording...");
     isListening = true;
     speechRecognitionResult = null;
     speechRecognitionCompleted = false;
     audioChunks = [];
-    
-    const micButton = document.getElementById('micButton');
-    micButton.classList.add('recording');
-    micButton.style.color = '#ef4444';
-    
-    const recordingStatus = document.getElementById('recordingStatus');
-    recordingStatus.style.display = 'block';
-    
+
+    const micButton = document.getElementById("micButton");
+    micButton.classList.add("recording");
+    micButton.style.color = "#ef4444";
+
+    const recordingStatus = document.getElementById("recordingStatus");
+    recordingStatus.style.display = "block";
+
     // Determine language for speech recognition
     // Try Malayalam first, then fallback to English if error
-    const recognitionLang = currentLanguage === 'malayalam' ? 'ml-IN' : 'en-US';
-    
-    if (recognition) {
-        try {
-            recognition.lang = recognitionLang;
-            recognition.start();
-            console.log('[SPEECH] Started with language:', recognitionLang);
-            
-            // Show language indicator
-            recordingStatus.innerHTML = `
-                <i class="fas fa-circle" style="animation: recordingPulse 1s infinite; color: #ef4444;"></i>
-                <span>Recording (${currentLanguage === 'malayalam' ? 'മലയാളം' : 'English'})... Click to stop</span>
-            `;
-        } catch (error) {
-            console.error('[SPEECH] Start error:', error);
-            showNotification('Could not start speech recognition', 'error');
-        }
-    }
-    
-    if (mediaRecorder && mediaRecorder.state === 'inactive') {
-        try {
-            // Start with time slices for better chunk collection
-            mediaRecorder.start(1000);
-            console.log('[AUDIO] Recording started (1s chunks)');
-        } catch (error) {
-            console.error('[AUDIO] Start error:', error);
-        }
-    }
-}
+    const recognitionLang = currentLanguage === "malayalam" ? "ml-IN" : "en-US";
 
-// ============================================================================
-// IMPROVED: STOP LISTENING
-// ============================================================================
-function stopListening() {
+    if (recognition) {
+      try {
+        recognition.lang = recognitionLang;
+        recognition.start();
+        console.log("[SPEECH] Started with language:", recognitionLang);
+
+        // Show language indicator
+        recordingStatus.innerHTML = `
+                <i class="fas fa-circle" style="animation: recordingPulse 1s infinite; color: #ef4444;"></i>
+                <span>Recording (${
+                  currentLanguage === "malayalam" ? "മലയാളം" : "English"
+                })... Click to stop</span>
+            `;
+      } catch (error) {
+        console.error("[SPEECH] Start error:", error);
+        showNotification("Could not start speech recognition", "error");
+      }
+    }
+
+    if (mediaRecorder && mediaRecorder.state === "inactive") {
+      try {
+        // Start with time slices for better chunk collection
+        mediaRecorder.start(1000);
+        console.log("[AUDIO] Recording started (1s chunks)");
+      } catch (error) {
+        console.error("[AUDIO] Start error:", error);
+      }
+    }
+  }
+
+  // ============================================================================
+  // IMPROVED: STOP LISTENING
+  // ============================================================================
+  function stopListening() {
     if (!isListening) return;
-    
-    console.log('[VOICE] Stopping recording...');
+
+    console.log("[VOICE] Stopping recording...");
     isListening = false;
-    
-    const micButton = document.getElementById('micButton');
-    micButton.classList.remove('recording');
-    micButton.style.color = '';
-    
-    const recordingStatus = document.getElementById('recordingStatus');
-    recordingStatus.style.display = 'none';
-    
+
+    const micButton = document.getElementById("micButton");
+    micButton.classList.remove("recording");
+    micButton.style.color = "";
+
+    const recordingStatus = document.getElementById("recordingStatus");
+    recordingStatus.style.display = "none";
+
     // Stop speech recognition
     if (recognition) {
-        try {
-            recognition.stop();
-            console.log('[SPEECH] Stopped');
-        } catch (error) {
-            console.error('[SPEECH] Stop error:', error);
-        }
+      try {
+        recognition.stop();
+        console.log("[SPEECH] Stopped");
+      } catch (error) {
+        console.error("[SPEECH] Stop error:", error);
+      }
     }
-    
+
     // Stop media recorder
-    if (mediaRecorder && mediaRecorder.state === 'recording') {
-        try {
-            mediaRecorder.requestData();
-            mediaRecorder.stop();
-            console.log('[AUDIO] Recording stopped');
-        } catch (error) {
-            console.error('[AUDIO] Stop error:', error);
-        }
+    if (mediaRecorder && mediaRecorder.state === "recording") {
+      try {
+        mediaRecorder.requestData();
+        mediaRecorder.stop();
+        console.log("[AUDIO] Recording stopped");
+      } catch (error) {
+        console.error("[AUDIO] Stop error:", error);
+      }
     }
-}
+  }
 
-// ============================================================================
-// CHAT FUNCTIONS
-// ============================================================================
-function handleKeyPress(event) {
-    if (event.key === 'Enter') {
-        sendMessage();
+  // ============================================================================
+  // CHAT FUNCTIONS
+  // ============================================================================
+  function handleKeyPress(event) {
+    if (event.key === "Enter") {
+      sendMessage();
     }
-}
+  }
 
-function getCurrentLanguage() {
+  function getCurrentLanguage() {
     // Return the current language setting
     return currentLanguage; // This variable is already defined as 'english'
-}
+  }
 
-
-function sendMessage() {
-    const input = document.getElementById('messageInput');
+  function sendMessage() {
+    const input = document.getElementById("messageInput");
     const message = input.value.trim();
-    
-    if (!message) return;
-    
-    // ✅ DEBUG: Check what language we're sending
-    console.log('[SEND] Current UI language:', currentLanguage);
-    console.log('[SEND] Message:', message);
-    
-    input.disabled = true;
-    document.querySelector('.send-btn').disabled = true;
 
-    addMessageToChat(message, 'user');
-    input.value = '';
+    if (!message) return;
+
+    // ✅ DEBUG: Check what language we're sending
+    console.log("[SEND] Current UI language:", currentLanguage);
+    console.log("[SEND] Message:", message);
+
+    input.disabled = true;
+    document.querySelector(".send-btn").disabled = true;
+
+    addMessageToChat(message, "user");
+    input.value = "";
 
     const loadingMsg = addLoadingMessage();
 
     // Use currentLanguage directly instead of getCurrentLanguage()
     const uiLanguage = currentLanguage;
-    
-    console.log('[SEND] Message:', message);
-    console.log('[SEND] UI Language:', uiLanguage);
 
-    fetch('/api/chat', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-            message: message,
-            ui_language: uiLanguage
-        })
+    console.log("[SEND] Message:", message);
+    console.log("[SEND] UI Language:", uiLanguage);
+
+    fetch("/api/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        message: message,
+        ui_language: uiLanguage,
+      }),
     })
-    .then(response => response.json())
-    .then(data => {
+      .then((response) => response.json())
+      .then((data) => {
         removeLoadingMessage(loadingMsg);
-        
-        console.log('[SEND] Response language:', data.language);
-        console.log('[SEND] Response preview:', data.message.substring(0, 100));
-        
+
+        console.log("[SEND] Response language:", data.language);
+        console.log("[SEND] Response preview:", data.message.substring(0, 100));
+
         // Validate response language purity
         validateResponseLanguagePurity(data.message, data.language);
-        
-        const sourceRef = (data.num_sources && data.num_sources > 0) 
-            ? data.source_reference 
+
+        const sourceRef =
+          data.num_sources && data.num_sources > 0
+            ? data.source_reference
             : null;
-        
-        addMessageToChat(
-            data.message, 
-            'assistant', 
-            data.timestamp, 
-            sourceRef
-        );
-        
+
+        addMessageToChat(data.message, "assistant", data.timestamp, sourceRef);
+
         loadSessionInfo();
-    })
-    .catch(error => {
-        console.error('[SEND] Error:', error);
+      })
+      .catch((error) => {
+        console.error("[SEND] Error:", error);
         removeLoadingMessage(loadingMsg);
-        
-        const errorMsg = uiLanguage === 'malayalam' 
-            ? 'ക്ഷമിക്കുക, ഒരു പിശക് സംഭവിച്ചു. ദയവായി വീണ്ടും ശ്രമിക്കുക.'
-            : 'Sorry, an error occurred. Please try again.';
-        
-        addMessageToChat(errorMsg, 'assistant');
-    })
-    .finally(() => {
+
+        const errorMsg =
+          uiLanguage === "malayalam"
+            ? "ക്ഷമിക്കുക, ഒരു പിശക് സംഭവിച്ചു. ദയവായി വീണ്ടും ശ്രമിക്കുക."
+            : "Sorry, an error occurred. Please try again.";
+
+        addMessageToChat(errorMsg, "assistant");
+      })
+      .finally(() => {
         input.disabled = false;
-        document.querySelector('.send-btn').disabled = false;
+        document.querySelector(".send-btn").disabled = false;
         input.focus();
-    });
-}
+      });
+  }
 
-function validateResponseLanguagePurity(responseText, responseLang) {
+  function validateResponseLanguagePurity(responseText, responseLang) {
+    if (responseLang === "ml") {
+      // Check for English contamination in Malayalam response
+      const englishPattern = /\b[a-zA-Z]{3,}\b/g;
+      const englishMatches = responseText.match(englishPattern) || [];
 
-    
-    if (responseLang === 'ml') {
-        // Check for English contamination in Malayalam response
-        const englishPattern = /\b[a-zA-Z]{3,}\b/g;
-        const englishMatches = responseText.match(englishPattern) || [];
-        
-        // Filter out allowed terms
-        const allowedTerms = ['Act', 'Section', 'Rs', 'Part', 'Article'];
-        const contamination = englishMatches.filter(word => 
-            !allowedTerms.includes(word)
+      // Filter out allowed terms
+      const allowedTerms = ["Act", "Section", "Rs", "Part", "Article"];
+      const contamination = englishMatches.filter(
+        (word) => !allowedTerms.includes(word)
+      );
+
+      if (contamination.length > 3) {
+        console.warn(
+          "[LANG PURITY] ⚠️ Malayalam response contains English words:",
+          contamination.slice(0, 5)
         );
-        
-        if (contamination.length > 3) {
-            console.warn('[LANG PURITY] ⚠️ Malayalam response contains English words:', 
-                         contamination.slice(0, 5));
-            
-            // Could show a warning to user here
-            showLanguageMixingWarning('malayalam');
-        } else {
-            console.log('[LANG PURITY] ✅ Malayalam response is pure');
-        }
-    } 
-    else if (responseLang === 'en') {
-        // Check for Malayalam contamination in English response
-        const malayalamPattern = /[\u0D00-\u0D7F]/g;
-        const malayalamMatches = responseText.match(malayalamPattern) || [];
-        
-        if (malayalamMatches.length > 0) {
-            console.warn('[LANG PURITY] ⚠️ English response contains Malayalam characters:', 
-                         malayalamMatches.slice(0, 10).join(''));
-            
-            showLanguageMixingWarning('english');
-        } else {
-            console.log('[LANG PURITY] ✅ English response is pure');
-        }
-    }
-}
 
-function addLoadingMessage() {
-    const chatArea = document.getElementById('chatArea');
-    const loadingDiv = document.createElement('div');
-    loadingDiv.className = 'message assistant-message loading-message';
-    loadingDiv.id = 'loading-message';
+        // Could show a warning to user here
+        showLanguageMixingWarning("malayalam");
+      } else {
+        console.log("[LANG PURITY] ✅ Malayalam response is pure");
+      }
+    } else if (responseLang === "en") {
+      // Check for Malayalam contamination in English response
+      const malayalamPattern = /[\u0D00-\u0D7F]/g;
+      const malayalamMatches = responseText.match(malayalamPattern) || [];
+
+      if (malayalamMatches.length > 0) {
+        console.warn(
+          "[LANG PURITY] ⚠️ English response contains Malayalam characters:",
+          malayalamMatches.slice(0, 10).join("")
+        );
+
+        showLanguageMixingWarning("english");
+      } else {
+        console.log("[LANG PURITY] ✅ English response is pure");
+      }
+    }
+  }
+
+  function addLoadingMessage() {
+    const chatArea = document.getElementById("chatArea");
+    const loadingDiv = document.createElement("div");
+    loadingDiv.className = "message assistant-message loading-message";
+    loadingDiv.id = "loading-message";
     loadingDiv.innerHTML = `
         <div class="profile-icon">T</div>
         <div class="message-content">
@@ -1175,35 +1399,44 @@ function addLoadingMessage() {
     chatArea.appendChild(loadingDiv);
     chatArea.scrollTop = chatArea.scrollHeight;
     return loadingDiv;
-}
+  }
 
-function removeLoadingMessage(loadingMsg) {
+  function removeLoadingMessage(loadingMsg) {
     if (loadingMsg && loadingMsg.parentNode) {
-        loadingMsg.parentNode.removeChild(loadingMsg);
+      loadingMsg.parentNode.removeChild(loadingMsg);
     }
-}
+  }
 
-function addMessageToChat(message, sender, timestamp = null, sourceRef = null) {
-    const chatArea = document.getElementById('chatArea');
-    const messageDiv = document.createElement('div');
-    messageDiv.className = 'message';
+  function addMessageToChat(
+    message,
+    sender,
+    timestamp = null,
+    sourceRef = null
+  ) {
+    const chatArea = document.getElementById("chatArea");
+    const messageDiv = document.createElement("div");
+    messageDiv.className = "message";
 
-    if (sender === 'assistant') {
-        const formattedMessage = formatChatbotResponse(message);
-        const isOutOfScope = checkIfOutOfScope(message);
-        const sourceRefHtml = (sourceRef && !isOutOfScope) ? 
-            `<div class="source-reference">
-                <i class="fas fa-book"></i> 
+    if (sender === "assistant") {
+      const formattedMessage = formatChatbotResponse(message);
+      const isOutOfScope = checkIfOutOfScope(message);
+      const sourceRefHtml =
+        sourceRef && !isOutOfScope
+          ? `<div class="source-reference">
+                <i class="fas fa-book"></i>
                 <span>Source: ${sourceRef}</span>
-            </div>` : '';
-        
-        messageDiv.innerHTML = `
+            </div>`
+          : "";
+
+      messageDiv.innerHTML = `
             <div class="assistant-message">
                 <div class="profile-icon">T</div>
                 <div class="message-content">
                     <div class="formatted-response">${formattedMessage}</div>
                     ${sourceRefHtml}
-                    <div class="message-time">${timestamp || new Date().toLocaleTimeString()}</div>
+                    <div class="message-time">${
+                      timestamp || new Date().toLocaleTimeString()
+                    }</div>
                     <div class="message-actions">
                         <button onclick="rateResponse(this, 'positive')" class="action-btn positive" title="Helpful">
                             <i class="fas fa-thumbs-up"></i>
@@ -1217,7 +1450,7 @@ function addMessageToChat(message, sender, timestamp = null, sourceRef = null) {
             </div>
         `;
     } else {
-        messageDiv.innerHTML = `
+      messageDiv.innerHTML = `
             <div class="user-message">
                 <div class="message-content user-content">
                     <p>${escapeHtml(message)}</p>
@@ -1229,200 +1462,286 @@ function addMessageToChat(message, sender, timestamp = null, sourceRef = null) {
 
     chatArea.appendChild(messageDiv);
     chatArea.scrollTop = chatArea.scrollHeight;
-}
+  }
 
-function checkIfOutOfScope(message) {
+  function checkIfOutOfScope(message) {
     const outOfScopeIndicators = [
-        'cannot help with that',
-        'outside of my scope',
-        'unable to provide information',
-        'not within my expertise',
-        'my focus is on',
-        'my expertise lies in',
-        'unable to answer',
+      "cannot help with that",
+      "outside of my scope",
+      "unable to provide information",
+      "not within my expertise",
+      "my focus is on",
+      "my expertise lies in",
+      "unable to answer",
     ];
-    
-    const messageLower = message.toLowerCase();
-    return outOfScopeIndicators.some(indicator => messageLower.includes(indicator));
-}
 
-function formatChatbotResponse(text) {
-    if (!text) return '';
+    const messageLower = message.toLowerCase();
+    return outOfScopeIndicators.some((indicator) =>
+      messageLower.includes(indicator)
+    );
+  }
+
+  function formatChatbotResponse(text) {
+    if (!text) return "";
 
     let formatted = text.trim();
-    formatted = formatted.replace(/\r\n|\r/g, '\n');
+    formatted = formatted.replace(/\r\n|\r/g, "\n");
 
     const isMalayalam = /[\u0d00-\u0d7f]/.test(formatted);
-    
-    formatted = formatted.replace(/\((\d{1,3} of)\s*\n\s*(\d{4})\)/g, '($1 $2)');
-    formatted = formatted.replace(/^\s*\*\s+/gm, '');
-    formatted = formatted.replace(/\*{2,}/g, '**');
-    
+
+    formatted = formatted.replace(
+      /\((\d{1,3} of)\s*\n\s*(\d{4})\)/g,
+      "($1 $2)"
+    );
+    formatted = formatted.replace(/^\s*\*\s+/gm, "");
+    formatted = formatted.replace(/\*{2,}/g, "**");
+
     const codeBlocks = [];
     formatted = formatted.replace(/```([\s\S]*?)```/g, (match, code) => {
-        const placeholder = `CODE_BLOCK_${codeBlocks.length}`;
-        codeBlocks.push(`<pre class="chat-code"><code>${code.trim()}</code></pre>`);
-        return placeholder;
+      const placeholder = `CODE_BLOCK_${codeBlocks.length}`;
+      codeBlocks.push(
+        `<pre class="chat-code"><code>${code.trim()}</code></pre>`
+      );
+      return placeholder;
     });
 
-    formatted = formatted.replace(/`([^`]+)`/g, '<code style="background: #f1f5f9; padding: 2px 4px; border-radius: 3px; font-family: monospace;">$1</code>');
-    formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-    formatted = formatted.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, '<em>$1</em>');
+    formatted = formatted.replace(
+      /`([^`]+)`/g,
+      '<code style="background: #f1f5f9; padding: 2px 4px; border-radius: 3px; font-family: monospace;">$1</code>'
+    );
+    formatted = formatted.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+    formatted = formatted.replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "<em>$1</em>");
 
     if (isMalayalam) {
-        formatted = formatted.replace(/\b(ആർട്ടിക്കിൾ[കൾ]?\s+[0-9A-Z()\-വരെ\s]+)\b/g, '<strong style="color: #1e40af;">$1</strong>');
-        formatted = formatted.replace(/\b(ഭാഗം\s+[A-ZIXV]+)\b/g, '<strong style="color: #1e40af;">$1</strong>');
-        formatted = formatted.replace(/\b(സെക്ഷൻ\s+\d+[A-Z]?)\b/g, '<strong style="color: #1e40af;">$1</strong>');
-        formatted = formatted.replace(/\b(\d{1,3}(?:ാം|ാമത്തെ)?\s*ഭേദഗതി\s*ആക്ട്)\b/g, '<strong style="color: #1e40af;">$1</strong>');
+      formatted = formatted.replace(
+        /\b(ആർട്ടിക്കിൾ[കൾ]?\s+[0-9A-Z()\-വരെ\s]+)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
+      formatted = formatted.replace(
+        /\b(ഭാഗം\s+[A-ZIXV]+)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
+      formatted = formatted.replace(
+        /\b(സെക്ഷൻ\s+\d+[A-Z]?)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
+      formatted = formatted.replace(
+        /\b(\d{1,3}(?:ാം|ാമത്തെ)?\s*ഭേദഗതി\s*ആക്ട്)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
     } else {
-        formatted = formatted.replace(/\b(Article[s]?\s+[0-9A-Z()\-to\s]+)\b/g, '<strong style="color: #1e40af;">$1</strong>');
-        formatted = formatted.replace(/\b(Part\s+[A-ZIXV]+)\b/g, '<strong style="color: #1e40af;">$1</strong>');
-        formatted = formatted.replace(/\b(\d{1,3}(?:st|nd|rd|th)\s+Amendment\s+Act)\b/g, '<strong style="color: #1e40af;">$1</strong>');
-        formatted = formatted.replace(/\b(Section\s+\d+[A-Z]?)\b/g, '<strong style="color: #1e40af;">$1</strong>');
+      formatted = formatted.replace(
+        /\b(Article[s]?\s+[0-9A-Z()\-to\s]+)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
+      formatted = formatted.replace(
+        /\b(Part\s+[A-ZIXV]+)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
+      formatted = formatted.replace(
+        /\b(\d{1,3}(?:st|nd|rd|th)\s+Amendment\s+Act)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
+      formatted = formatted.replace(
+        /\b(Section\s+\d+[A-Z]?)\b/g,
+        '<strong style="color: #1e40af;">$1</strong>'
+      );
     }
 
     formatted = formatted.replace(
-        /(https?:\/\/[^\s<]+)/g,
-        '<a href="$1" target="_blank" style="color: #3b82f6; text-decoration: underline;">$1</a>'
+      /(https?:\/\/[^\s<]+)/g,
+      '<a href="$1" target="_blank" style="color: #3b82f6; text-decoration: underline;">$1</a>'
     );
 
-    formatted = formatted.replace(/([^\n.!?।॥])\n(?!\n)([^\n])/g, (match, p1, p2) => {
-        if (/^\s*[-•*]\s/.test(p2) || /^\s*\d+[\.\)]\s/.test(p2) || 
-            /^\s*[०-९]+[\.\)]\s/.test(p2) || 
-            /^[A-Za-z\u0d00-\u0d7f][^:]*:/.test(p2)) {
-            return match;
+    formatted = formatted.replace(
+      /([^\n.!?।॥])\n(?!\n)([^\n])/g,
+      (match, p1, p2) => {
+        if (
+          /^\s*[-•*]\s/.test(p2) ||
+          /^\s*\d+[\.\)]\s/.test(p2) ||
+          /^\s*[०-९]+[\.\)]\s/.test(p2) ||
+          /^[A-Za-z\u0d00-\u0d7f][^:]*:/.test(p2)
+        ) {
+          return match;
         }
         return `${p1} ${p2}`;
-    });
+      }
+    );
 
-    formatted = formatted.replace(/^(\d+[\.\)]\s+)(.+)/gm, '<div class="chat-step"><span class="step-number">$1</span><span>$2</span></div>');
-    formatted = formatted.replace(/^([०-९]+[\.\)]\s+)(.+)/gm, '<div class="chat-step"><span class="step-number">$1</span><span>$2</span></div>');
-    formatted = formatted.replace(/^[\s]*[-•*‣∙–—]\s+(.+)/gm, '<li class="chat-bullet">$1</li>');
-    
-    formatted = formatted.replace(/((?:<li class="chat-bullet">.*?<\/li>\s*)+)/gs, (match) => {
+    formatted = formatted.replace(
+      /^(\d+[\.\)]\s+)(.+)/gm,
+      '<div class="chat-step"><span class="step-number">$1</span><span>$2</span></div>'
+    );
+    formatted = formatted.replace(
+      /^([०-९]+[\.\)]\s+)(.+)/gm,
+      '<div class="chat-step"><span class="step-number">$1</span><span>$2</span></div>'
+    );
+    formatted = formatted.replace(
+      /^[\s]*[-•*‣∙–—]\s+(.+)/gm,
+      '<li class="chat-bullet">$1</li>'
+    );
+
+    formatted = formatted.replace(
+      /((?:<li class="chat-bullet">.*?<\/li>\s*)+)/gs,
+      (match) => {
         return `<ul class="chat-list">${match.trim()}</ul>`;
-    });
+      }
+    );
 
-    formatted = formatted.replace(/((?:<div class="chat-step">.*?<\/div>\s*)+)/gs, (match) => {
+    formatted = formatted.replace(
+      /((?:<div class="chat-step">.*?<\/div>\s*)+)/gs,
+      (match) => {
         return `<div class="chat-steps">${match.trim()}</div>`;
-    });
+      }
+    );
 
     if (isMalayalam) {
-        formatted = formatted.replace(/^([^\n:]{3,50}):\s*/gm, '<h4 class="chat-heading">$1:</h4>');
+      formatted = formatted.replace(
+        /^([^\n:]{3,50}):\s*/gm,
+        '<h4 class="chat-heading">$1:</h4>'
+      );
     } else {
-        formatted = formatted.replace(/^([A-Z][^:\n]{2,30}):\s*/gm, '<h4 class="chat-heading">$1:</h4>');
+      formatted = formatted.replace(
+        /^([A-Z][^:\n]{2,30}):\s*/gm,
+        '<h4 class="chat-heading">$1:</h4>'
+      );
     }
 
     if (isMalayalam) {
-        formatted = formatted.replace(
-            /([^\n:]*?(?:ഉദാഹരണങ്ങൾ|ഉൾപ്പെടുന്നത്|അടങ്ങുന്നത്|വിഭാഗങ്ങൾ|സവിശേഷതകൾ|ഉൾപ്പെടുത്തിയിട്ടുണ്ട്)):[\s]*\n((?:(?!\n\s*\n)[^\n]+\n?)+)/gi,
-            (match, intro, listContent) => {
-                const lines = listContent.trim().split('\n').filter(line => line.trim());
-                if (lines.length > 1) {
-                    const listItems = lines.map(line => `<li class="chat-bullet">${line.trim()}</li>`).join('\n');
-                    return `<h4 class="chat-heading">${intro.trim()}:</h4>\n<ul class="chat-list">\n${listItems}\n</ul>`;
-                }
-                return match;
-            }
-        );
+      formatted = formatted.replace(
+        /([^\n:]*?(?:ഉദാഹരണങ്ങൾ|ഉൾപ്പെടുന്നത്|അടങ്ങുന്നത്|വിഭാഗങ്ങൾ|സവിശേഷതകൾ|ഉൾപ്പെടുത്തിയിട്ടുണ്ട്)):[\s]*\n((?:(?!\n\s*\n)[^\n]+\n?)+)/gi,
+        (match, intro, listContent) => {
+          const lines = listContent
+            .trim()
+            .split("\n")
+            .filter((line) => line.trim());
+          if (lines.length > 1) {
+            const listItems = lines
+              .map((line) => `<li class="chat-bullet">${line.trim()}</li>`)
+              .join("\n");
+            return `<h4 class="chat-heading">${intro.trim()}:</h4>\n<ul class="chat-list">\n${listItems}\n</ul>`;
+          }
+          return match;
+        }
+      );
     } else {
-        formatted = formatted.replace(
-            /([A-Za-z][^:\n]*?(?:such as|includes?|consists? of|covers?|features?|types?|aspects?|examples?)):[\s]*\n((?:(?!\n\s*\n)[^\n]+\n?)+)/gi,
-            (match, intro, listContent) => {
-                const lines = listContent.trim().split('\n').filter(line => line.trim());
-                if (lines.length > 1) {
-                    const listItems = lines.map(line => `<li class="chat-bullet">${line.trim()}</li>`).join('\n');
-                    return `<h4 class="chat-heading">${intro.trim()}:</h4>\n<ul class="chat-list">\n${listItems}\n</ul>`;
-                }
-                return match;
-            }
-        );
+      formatted = formatted.replace(
+        /([A-Za-z][^:\n]*?(?:such as|includes?|consists? of|covers?|features?|types?|aspects?|examples?)):[\s]*\n((?:(?!\n\s*\n)[^\n]+\n?)+)/gi,
+        (match, intro, listContent) => {
+          const lines = listContent
+            .trim()
+            .split("\n")
+            .filter((line) => line.trim());
+          if (lines.length > 1) {
+            const listItems = lines
+              .map((line) => `<li class="chat-bullet">${line.trim()}</li>`)
+              .join("\n");
+            return `<h4 class="chat-heading">${intro.trim()}:</h4>\n<ul class="chat-list">\n${listItems}\n</ul>`;
+          }
+          return match;
+        }
+      );
     }
 
     if (isMalayalam) {
-        formatted = formatted.replace(/^([^\n?]+\?)\s*\n([^\n]+)/gm, 
-            '<div class="chat-qa"><strong class="question">$1</strong><div class="answer">$2</div></div>');
+      formatted = formatted.replace(
+        /^([^\n?]+\?)\s*\n([^\n]+)/gm,
+        '<div class="chat-qa"><strong class="question">$1</strong><div class="answer">$2</div></div>'
+      );
     } else {
-        formatted = formatted.replace(/^([A-Z][^?\n]+\?)\s*\n([^\n]+)/gm, 
-            '<div class="chat-qa"><strong class="question">$1</strong><div class="answer">$2</div></div>');
+      formatted = formatted.replace(
+        /^([A-Z][^?\n]+\?)\s*\n([^\n]+)/gm,
+        '<div class="chat-qa"><strong class="question">$1</strong><div class="answer">$2</div></div>'
+      );
     }
 
     if (isMalayalam) {
-        formatted = formatted.replace(/^(കുറിപ്പ്|ടിപ്പ്|പ്രധാനപ്പെട്ടത്|മുന്നറിയിപ്പ്):\s*(.+)/gmi, 
-            '<div class="chat-note"><strong>$1:</strong> $2</div>');
+      formatted = formatted.replace(
+        /^(കുറിപ്പ്|ടിപ്പ്|പ്രധാനപ്പെട്ടത്|മുന്നറിയിപ്പ്):\s*(.+)/gim,
+        '<div class="chat-note"><strong>$1:</strong> $2</div>'
+      );
     } else {
-        formatted = formatted.replace(/^(Note|Tip|Important|Warning):\s*(.+)/gmi, 
-            '<div class="chat-note"><strong>$1:</strong> $2</div>');
+      formatted = formatted.replace(
+        /^(Note|Tip|Important|Warning):\s*(.+)/gim,
+        '<div class="chat-note"><strong>$1:</strong> $2</div>'
+      );
     }
 
     const sections = formatted.split(/\n\s*\n+/);
-    formatted = sections.map(section => {
+    formatted = sections
+      .map((section) => {
         section = section.trim();
-        if (!section) return '';
-        
+        if (!section) return "";
+
         if (section.match(/^<(ul|ol|div|h[1-6]|pre|blockquote)/)) {
-            return section;
+          return section;
         }
-        
-        const langAttr = isMalayalam ? ' lang="ml"' : '';
+
+        const langAttr = isMalayalam ? ' lang="ml"' : "";
         return `<p class="chat-paragraph"${langAttr}>${section}</p>`;
-    }).filter(Boolean).join('\n\n');
+      })
+      .filter(Boolean)
+      .join("\n\n");
 
     codeBlocks.forEach((block, index) => {
-        formatted = formatted.replace(`CODE_BLOCK_${index}`, block);
+      formatted = formatted.replace(`CODE_BLOCK_${index}`, block);
     });
 
     return formatted;
-}
+  }
 
-function rateResponse(button, rating) {
-    const actionButtons = button.parentElement.querySelectorAll('.action-btn');
-    
-    actionButtons.forEach(btn => {
-        btn.classList.remove('active');
+  function rateResponse(button, rating) {
+    const actionButtons = button.parentElement.querySelectorAll(".action-btn");
+
+    actionButtons.forEach((btn) => {
+      btn.classList.remove("active");
     });
-    
-    button.classList.add('active');
-    
-    const feedbackText = button.parentElement.querySelector('.feedback-text');
+
+    button.classList.add("active");
+
+    const feedbackText = button.parentElement.querySelector(".feedback-text");
     if (feedbackText) {
-        feedbackText.textContent = rating === 'positive' ? 'Thanks for your feedback!' : 'Thanks, we\'ll improve!';
-        setTimeout(() => {
-            feedbackText.textContent = 'Was this helpful?';
-        }, 3000);
+      feedbackText.textContent =
+        rating === "positive"
+          ? "Thanks for your feedback!"
+          : "Thanks, we'll improve!";
+      setTimeout(() => {
+        feedbackText.textContent = "Was this helpful?";
+      }, 3000);
     }
-    
-    console.log('User feedback:', rating);
-    
-    fetch('/api/feedback', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ 
-            rating: rating,
-            timestamp: new Date().toISOString()
-        })
-    }).catch(error => {
-        console.log('Feedback logging failed:', error);
-    });
-}
 
-function escapeHtml(text) {
-    const div = document.createElement('div');
+    console.log("User feedback:", rating);
+
+    fetch("/api/feedback", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        rating: rating,
+        timestamp: new Date().toISOString(),
+      }),
+    }).catch((error) => {
+      console.log("Feedback logging failed:", error);
+    });
+  }
+
+  function escapeHtml(text) {
+    const div = document.createElement("div");
     div.textContent = text;
     return div.innerHTML;
-}
+  }
 
-// ============================================================================
-// UTILITY FUNCTIONS
-// ============================================================================
-function startNewChat() {
-    const chatArea = document.getElementById('chatArea');
-    const welcomeMsg = currentLanguage === 'malayalam' ? 
-        'നമസ്കാരം! ഞാൻ തഢേഷ്, കേരള ലോക്കൽ സെൽഫ് ഗവൺമെന്റ് ഡിപ്പാർട്ടുമെന്റിന്റെ AI-അധിഷ്ഠിത സഹായിയാണ്. പഞ്ചായത്ത് രാജ് ആക്ട്, മുനിസിപ്പാലിറ്റി ആക്ട്, കേരള ബിൽഡിംഗ് റൂൾസ് എന്നിവയെ അടിസ്ഥാനമാക്കി ബിൽഡിംഗ് പെർമിറ്റുകൾ, പ്രോപ്പർട്ടി ടാക്സ് ചോദ്യങ്ങൾ, പഞ്ചായത്ത് സേവനങ്ങൾ, മുനിസിപ്പാലിറ്റി നടപടിക്രമങ്ങൾ എന്നിവയിൽ ഞാൻ നിങ്ങളെ സഹായിക്കാം. ഇന്ന് ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കാം?' :
-        'Hello! I\'m Thadhesh, your AI-powered assistant for Kerala Local Self-Government Department. I can help you with building permits, property tax queries, panchayat services, and municipality procedures based on the Panchayath Raj Act, Municipality Act, and Kerala Building Rules. How can I assist you today?';
-        
+  // ============================================================================
+  // UTILITY FUNCTIONS
+  // ============================================================================
+  function startNewChat() {
+    const chatArea = document.getElementById("chatArea");
+    const welcomeMsg =
+      currentLanguage === "malayalam"
+        ? "നമസ്കാരം! ഞാൻ തഢേഷ്, കേരള ലോക്കൽ സെൽഫ് ഗവൺമെന്റ് ഡിപ്പാർട്ടുമെന്റിന്റെ AI-അധിഷ്ഠിത സഹായിയാണ്. പഞ്ചായത്ത് രാജ് ആക്ട്, മുനിസിപ്പാലിറ്റി ആക്ട്, കേരള ബിൽഡിംഗ് റൂൾസ് എന്നിവയെ അടിസ്ഥാനമാക്കി ബിൽഡിംഗ് പെർമിറ്റുകൾ, പ്രോപ്പർട്ടി ടാക്സ് ചോദ്യങ്ങൾ, പഞ്ചായത്ത് സേവനങ്ങൾ, മുനിസിപ്പാലിറ്റി നടപടിക്രമങ്ങൾ എന്നിവയിൽ ഞാൻ നിങ്ങളെ സഹായിക്കാം. ഇന്ന് ഞാൻ നിങ്ങളെ എങ്ങനെ സഹായിക്കാം?"
+        : "Hello! I'm Thadhesh, your AI-powered assistant for Kerala Local Self-Government Department. I can help you with building permits, property tax queries, panchayat services, and municipality procedures based on the Panchayath Raj Act, Municipality Act, and Kerala Building Rules. How can I assist you today?";
+
     chatArea.innerHTML = `
         <div class="message assistant-message">
             <div class="profile-icon">T</div>
@@ -1432,107 +1751,130 @@ function startNewChat() {
             </div>
         </div>
     `;
-}
+  }
 
-function sendSuggestion(service) {
-    document.getElementById('messageInput').value = service;
+  function sendSuggestion(service) {
+    document.getElementById("messageInput").value = service;
     sendMessage();
-}
+  }
 
-function loadSessionInfo() {
-    fetch('/api/session_info')
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const session = data.session;
-                const sessionInfo = document.getElementById('sessionStatus');
-                if (sessionInfo) {
-                    sessionInfo.innerHTML = `
-                        <div><strong>Session ID:</strong> ${session.session_id.substring(0, 8)}...</div>
-                        <div><strong>Chats:</strong> ${session.chat_count} | <strong>Audio:</strong> ${session.audio_interactions}</div>
-                        <div><strong>Started:</strong> ${new Date(session.created_at).toLocaleTimeString()}</div>
+  function loadSessionInfo() {
+    fetch("/api/session_info")
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success) {
+          const session = data.session;
+          const sessionInfo = document.getElementById("sessionStatus");
+          if (sessionInfo) {
+            sessionInfo.innerHTML = `
+                        <div><strong>Session ID:</strong> ${session.session_id.substring(
+                          0,
+                          8
+                        )}...</div>
+                        <div><strong>Chats:</strong> ${
+                          session.chat_count
+                        } | <strong>Audio:</strong> ${
+              session.audio_interactions
+            }</div>
+                        <div><strong>Started:</strong> ${new Date(
+                          session.created_at
+                        ).toLocaleTimeString()}</div>
                     `;
-                }
-            }
-        })
-        .catch(error => {
-            console.error('[SESSION] Error loading session info:', error);
-            const sessionInfo = document.getElementById('sessionStatus');
-            if (sessionInfo) {
-                sessionInfo.textContent = 'Session info unavailable';
-            }
-        });
-}
+          }
+        }
+      })
+      .catch((error) => {
+        console.error("[SESSION] Error loading session info:", error);
+        const sessionInfo = document.getElementById("sessionStatus");
+        if (sessionInfo) {
+          sessionInfo.textContent = "Session info unavailable";
+        }
+      });
+  }
 
-// ============================================================================
-// AUDIO LOGS MODAL
-// ============================================================================
-function viewAudioLogs() {
-    document.getElementById('audioLogsModal').style.display = 'flex';
+  // ============================================================================
+  // AUDIO LOGS MODAL
+  // ============================================================================
+  function viewAudioLogs() {
+    document.getElementById("audioLogsModal").style.display = "flex";
     loadAudioLogs();
-}
+  }
 
-function closeAudioLogs() {
-    document.getElementById('audioLogsModal').style.display = 'none';
-}
+  function closeAudioLogs() {
+    document.getElementById("audioLogsModal").style.display = "none";
+  }
 
-function loadAudioLogs() {
-    const logsList = document.getElementById('audioLogsList');
-    logsList.innerHTML = 'Loading audio logs...';
-    
-    fetch('/api/audio_logs')
-        .then(response => response.json())
-        .then(data => {
-            if (data.success && data.audio_logs.length > 0) {
-                const logsHtml = data.audio_logs.map(log => `
+  function loadAudioLogs() {
+    const logsList = document.getElementById("audioLogsList");
+    logsList.innerHTML = "Loading audio logs...";
+
+    fetch("/api/audio_logs")
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.success && data.audio_logs.length > 0) {
+          const logsHtml = data.audio_logs
+            .map(
+              (log) => `
                     <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 12px; margin-bottom: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
                             <strong>Audio Log</strong>
-                            <span style="font-size: 12px; color: #6b7280;">${new Date(log.timestamp).toLocaleString()}</span>
+                            <span style="font-size: 12px; color: #6b7280;">${new Date(
+                              log.timestamp
+                            ).toLocaleString()}</span>
                         </div>
-                        ${log.transcript ? `<div style="margin-bottom: 8px;"><strong>Transcript:</strong> ${log.transcript}</div>` : ''}
+                        ${
+                          log.transcript
+                            ? `<div style="margin-bottom: 8px;"><strong>Transcript:</strong> ${log.transcript}</div>`
+                            : ""
+                        }
                         <div style="font-size: 12px; color: #6b7280;">
-                            <span>Language: ${log.language}</span> | 
+                            <span>Language: ${log.language}</span> |
                             <span>Status: ${log.processing_status}</span>
                         </div>
                     </div>
-                `).join('');
-                logsList.innerHTML = logsHtml;
-            } else {
-                logsList.innerHTML = '<div style="text-align: center; color: #6b7280; padding: 20px;">No audio logs found for this session.</div>';
-            }
-        })
-        .catch(error => {
-            console.error('Error loading audio logs:', error);
-            logsList.innerHTML = '<div style="text-align: center; color: #ef4444; padding: 20px;">Error loading audio logs.</div>';
-        });
-}
+                `
+            )
+            .join("");
+          logsList.innerHTML = logsHtml;
+        } else {
+          logsList.innerHTML =
+            '<div style="text-align: center; color: #6b7280; padding: 20px;">No audio logs found for this session.</div>';
+        }
+      })
+      .catch((error) => {
+        console.error("Error loading audio logs:", error);
+        logsList.innerHTML =
+          '<div style="text-align: center; color: #ef4444; padding: 20px;">Error loading audio logs.</div>';
+      });
+  }
 
-// ============================================================================
-// SIDEBAR TOGGLE FOR MOBILE
-// ============================================================================
-function toggleSidebar() {
-    const sidebar = document.querySelector('.sidebar');
-    const overlay = document.querySelector('.sidebar-overlay');
-    
-    sidebar.classList.toggle('active');
-    overlay.classList.toggle('active');
-}
+  // ============================================================================
+  // SIDEBAR TOGGLE FOR MOBILE
+  // ============================================================================
+  function toggleSidebar() {
+    const sidebar = document.querySelector(".sidebar");
+    const overlay = document.querySelector(".sidebar-overlay");
 
-document.querySelector('.sidebar-overlay').addEventListener('click', function() {
-    toggleSidebar();
-});
+    sidebar.classList.toggle("active");
+    overlay.classList.toggle("active");
+  }
 
-// ============================================================================
-// INITIALIZATION
-// ============================================================================
-window.addEventListener('DOMContentLoaded', function() {
-    console.log('[INIT] Initializing audio system...');
+  document
+    .querySelector(".sidebar-overlay")
+    .addEventListener("click", function () {
+      toggleSidebar();
+    });
+
+  // ============================================================================
+  // INITIALIZATION
+  // ============================================================================
+  window.addEventListener("DOMContentLoaded", function () {
+    console.log("[INIT] Initializing audio system...");
     loadSessionInfo();
     initializeMediaRecorder();
-    
+
     // Add CSS animations
-    const style = document.createElement('style');
+    const style = document.createElement("style");
     style.textContent = `
         @keyframes slideInRight {
             from { transform: translateX(100%); opacity: 0; }
@@ -1544,21 +1886,21 @@ window.addEventListener('DOMContentLoaded', function() {
         }
     `;
     document.head.appendChild(style);
-});
+  });
 
-// Handle mobile sidebar visibility
-if (window.innerWidth <= 1024) {
-    document.querySelector('.mobile-sidebar-toggle').style.display = 'block';
-}
+  // Handle mobile sidebar visibility
+  if (window.innerWidth <= 1024) {
+    document.querySelector(".mobile-sidebar-toggle").style.display = "block";
+  }
 
-window.addEventListener('resize', function() {
+  window.addEventListener("resize", function () {
     if (window.innerWidth <= 1024) {
-        document.querySelector('.mobile-sidebar-toggle').style.display = 'block';
+      document.querySelector(".mobile-sidebar-toggle").style.display = "block";
     } else {
-        document.querySelector('.mobile-sidebar-toggle').style.display = 'none';
-        document.querySelector('.sidebar').classList.remove('active');
-        document.querySelector('.sidebar-overlay').classList.remove('active');
+      document.querySelector(".mobile-sidebar-toggle").style.display = "none";
+      document.querySelector(".sidebar").classList.remove("active");
+      document.querySelector(".sidebar-overlay").classList.remove("active");
     }
-});
+  });
 </script>
 {% endblock %}

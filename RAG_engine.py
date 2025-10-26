@@ -1,4 +1,3 @@
-
 """
 Kerala Panchayat RAG API - Enhanced with Semantic Relevance
 Automatically handles both Malayalam and English with accurate source attribution
@@ -484,7 +483,7 @@ English translation:"""
             )
             
             english_query = response.text.strip()
-            logger.info(f"TRANSLATION: '{query}' â†’ '{english_query}'")
+            logger.info(f"TRANSLATION: '{query}' â†' '{english_query}'")
             return english_query
             
         except Exception as e:
@@ -728,7 +727,7 @@ Answer:"""
             'structure', 'tier', 'level', 'system', 'governance', 'local government',
             'grama panchayat', 'panchayat structure', 'panchayat formation',
             'panchayat members', 'panchayat meetings', 'gram sabha',
-            'who elects', 'elected by', 'voting', 'members elect'
+            'who elects', 'elected by', 'voting', 'members elect', 'dog lisense', 'pig license', 'license', 'dog licensing', 'pig licensing', 'licensing'
         ]
         
         # COMPREHENSIVE Malayalam in-scope keywords
@@ -762,7 +761,10 @@ Answer:"""
             
             # Governance
             'പ്രാദേശിക സ്വയംഭരണം', 'പ്രാദേശിക ഭരണഘടന',
-            'സർക്കാർ', 'ഉദ്യോഗസ്ഥൻ', 'ജീവനക്കാർ'
+            'സർക്കാർ', 'ഉദ്യോഗസ്ഥൻ', 'ജീവനക്കാർ',
+
+            #license
+            'പട്ടിയുടെ ലൈസൻസ്', 'പന്നിയുടെ ലൈസൻസ് ', 'വളർത്തൽ ലൈസൻസ്'
         ]
         
         # Combine all in-scope keywords
@@ -850,7 +852,7 @@ Answer:"""
             'who is', 'about person', 'biography', 'gandhi', 'political leader',
             'minister', 'cm', 'chief minister', 'pm', 'prime minister',
             'birth certificate', 'death certificate', 'marriage certificate',
-            'ration card', 'passport', 'driving license', 'voter id',
+            'ration card', 'passport', 'voter id',
             'aadhar', 'aadhaar', 'pan card',
             'should i', 'what do you think', 'personal advice', 'legal advice',
             'recommend', 'suggest for me',
@@ -990,35 +992,59 @@ Answer:"""
             except Exception as e:
                 raise SearchException(f"Search failed: {str(e)}") from e
         
-    def _format_sources(self, sections: List[Tuple[str, float]]) -> List[str]:
-        """Format source citations from retrieved sections"""
+    def _format_sources(self, sections: List[Tuple[str, float]], language: str = 'en') -> List[str]:
+        """
+        Format source citations - ALWAYS in English for legal clarity
+        
+        Args:
+            sections: List of (text, score) tuples
+            language: Language parameter (kept for compatibility, but sources always in English)
+        
+        Returns:
+            List of formatted source strings in English
+        """
         formatted = []
         
+        # ✅ ALWAYS use English terms for legal citations
+        section_word = 'Section'
+        article_word = 'Article'
+        part_word = 'Part'
+        chapter_word = 'Chapter'
+        act_word = 'Act'
+        
         for section, score in sections:
-            # Extract section/article references
-            section_pattern = r'(Section|Article|Part|à´µà´•àµà´ªàµà´ªàµ|à´…à´¨àµà´›àµ‡à´¦à´‚|à´­à´¾à´—à´‚)\s+(\d+[A-Z]*)'
+            # Extract section/article/chapter references
+            section_pattern = r'(Section|Article|Part|വകുപ്പ്|അനുശാസനം|ഭാഗം)\s+(\d+[A-Z]*)'
+            chapter_pattern = r'(Chapter|അദ്ധ്യായം)\s+(\d+[A-Z]*)'
             act_pattern = r'Act,?\s+(\d{4})'
-            
+
             section_matches = re.findall(section_pattern, section, re.IGNORECASE)
+            chapter_matches = re.findall(chapter_pattern, section, re.IGNORECASE)
             act_matches = re.findall(act_pattern, section)
-            
-            citations = []
-            # Add first 2 section references
-            for match_type, match_num in section_matches[:2]:
-                citations.append(f"{match_type} {match_num}")
-            
-            # Add act reference if found
-            if act_matches:
-                citations.append(f"Act {act_matches[0]}")
-            
-            if citations:
-                citation_str = ", ".join(citations)
-                # Add brief excerpt
-                excerpt = section[:150].strip()
+
+            # Compose citation with act, section, and chapter if available
+            act_cite = f"{act_word} {act_matches[0]}" if act_matches else None
+            section_cite = None
+            for match_type, match_num in section_matches[:1]:
+                if 'section' in match_type.lower() or 'വകുപ്പ്' in match_type:
+                    section_cite = f"{section_word} {match_num}"
+                elif 'article' in match_type.lower() or 'അനുശാസനം' in match_type:
+                    section_cite = f"{article_word} {match_num}"
+                elif 'part' in match_type.lower() or 'ഭാഗം' in match_type:
+                    section_cite = f"{part_word} {match_num}"
+            chapter_cite = None
+            for match_type, match_num in chapter_matches[:1]:
+                chapter_cite = f"{chapter_word} {match_num}"
+
+            # Build citation string
+            citation_parts = [x for x in [act_cite, chapter_cite, section_cite] if x]
+            citation_str = ", ".join(citation_parts)
+
+            excerpt = section[:150].strip()
+            if citation_str:
                 formatted.append(f"[{citation_str}] {excerpt}...")
             else:
-                # If no specific citations found, just use excerpt
-                formatted.append(f"{section[:150].strip()}...")
+                formatted.append(f"{excerpt}...")
         
         return formatted
         
@@ -1026,7 +1052,7 @@ Answer:"""
         """
         NEW: Generate expanded queries to capture related statutory sections
         
-        Example: "disqualifications" â†’ ["disqualifications", "Section 34", "Section 35", 
+        Example: "disqualifications" â†' ["disqualifications", "Section 34", "Section 35", 
                                         "candidates", "members", "eligibility"]
         """
         expanded_queries = [query]  # Original query
@@ -1124,7 +1150,7 @@ Answer:"""
 
     # ABSOLUTE REQUIREMENTS - NO EXCEPTIONS:
     # - à´Žà´²àµà´²à´¾ à´µà´¾à´•àµà´•àµà´•à´³àµà´‚ à´®à´²à´¯à´¾à´³à´¤àµà´¤à´¿àµ½ à´Žà´´àµà´¤àµà´•
-    # - à´‡à´‚à´—àµà´²àµ€à´·àµ à´µà´¾à´•àµà´•àµà´•àµ¾ à´’à´Ÿàµà´Ÿàµà´‚ à´‰à´ªà´¯àµ‹à´—à´¿à´•àµà´•à´°àµà´¤àµ
+    # - à´‡à´‚à´—àµà´²àµ€à´·àµ à´µà´¾à´•àµà´•àµà´•àµ¾ à´'à´Ÿàµà´Ÿàµà´‚ à´‰à´ªà´¯àµ‹à´—à´¿à´•àµà´•à´°àµà´¤àµ
     # - à´¸àµà´µà´¾à´­à´¾à´µà´¿à´•à´µàµà´‚ à´¸à´‚à´­à´¾à´·à´£à´¾à´¤àµà´®à´•à´µàµà´®à´¾à´¯ à´®à´²à´¯à´¾à´³à´‚ à´‰à´ªà´¯àµ‹à´—à´¿à´•àµà´•àµà´•
     # - à´¸à´¾à´™àµà´•àµ‡à´¤à´¿à´• à´ªà´¦à´™àµà´™àµ¾ à´ªàµ‹à´²àµà´‚ à´®à´²à´¯à´¾à´³à´¤àµà´¤à´¿àµ½ à´µà´¿à´µàµ¼à´¤àµà´¤à´¨à´‚ à´šàµ†à´¯àµà´¯àµà´•
 
@@ -1227,15 +1253,15 @@ Answer:"""
     # - à´¨à´Ÿà´ªà´Ÿà´¿à´•àµà´°à´®à´‚ à´šàµ‹à´¦àµà´¯à´™àµà´™àµ¾à´•àµà´•àµ: à´˜à´Ÿàµà´Ÿà´‚ à´˜à´Ÿàµà´Ÿà´®à´¾à´¯àµà´³àµà´³ à´ªàµà´°à´•àµà´°à´¿à´¯, à´†à´µà´¶àµà´¯à´•à´¤à´•àµ¾
 
     # 4. à´¬àµà´³àµà´³à´±àµà´±àµ à´ªàµ‹à´¯à´¿à´¨àµà´±àµà´•àµ¾ à´‰à´ªà´¯àµ‹à´—à´¿à´•àµà´•àµà´• (à´ªà´°à´®à´¾à´µà´§à´¿ 4-5)
-    # - à´“à´°àµ‹ à´ªàµ‹à´¯à´¿à´¨àµà´±àµà´‚ à´µàµà´¯à´•àµà´¤à´®à´¾à´¯à´¿
+    # - à´"à´°àµ‹ à´ªàµ‹à´¯à´¿à´¨àµà´±àµà´‚ à´µàµà´¯à´•àµà´¤à´®à´¾à´¯à´¿
     # - à´¸à´‚à´­à´¾à´·à´£à´¾à´¤àµà´®à´• à´¶àµˆà´²à´¿à´¯à´¿àµ½
 
     # 5. à´®àµŠà´¤àµà´¤à´‚ à´¨àµ€à´³à´‚: 150-250 à´µà´¾à´•àµà´•àµà´•àµ¾
 
-    # 6. à´’à´´à´¿à´µà´¾à´•àµà´•àµ‡à´£àµà´Ÿà´µ:
+    # 6. à´'à´´à´¿à´µà´¾à´•àµà´•àµ‡à´£àµà´Ÿà´µ:
     # - à´…à´¨à´¾à´µà´¶àµà´¯ à´†à´¶à´‚à´¸à´•àµ¾ ("à´¨à´¨àµà´¦à´¿", "à´¸à´¨àµà´¤àµ‹à´·à´‚" etc)
     # - "à´¡àµ‹à´•àµà´¯àµà´®àµ†à´¨àµà´±àµà´•àµ¾ à´…à´Ÿà´¿à´¸àµà´¥à´¾à´¨à´®à´¾à´•àµà´•à´¿" à´¤àµà´Ÿà´™àµà´™à´¿à´¯ à´µà´¾à´•àµà´¯à´™àµà´™àµ¾
-    # - à´¯à´¾à´¨àµà´¤àµà´°à´¿à´•à´®à´¾à´¯ à´…à´²àµà´²àµ†à´™àµà´•à´¿àµ½ à´”à´ªà´šà´¾à´°à´¿à´•à´®à´¾à´¯ à´­à´¾à´·
+    # - à´¯à´¾à´¨àµà´¤àµà´°à´¿à´•à´®à´¾à´¯ à´…à´²àµà´²àµ†à´™àµà´•à´¿àµ½ à´"à´ªà´šà´¾à´°à´¿à´•à´®à´¾à´¯ à´­à´¾à´·
 
     # 7. à´šàµ‡àµ¼à´•àµà´•àµ‡à´£àµà´Ÿà´µ:
     # - à´¸àµ—à´¹àµƒà´¦à´ªà´°à´®à´¾à´¯ à´ªà´¦à´ªàµà´°à´¯àµ‹à´—à´™àµà´™àµ¾
@@ -1301,9 +1327,16 @@ Answer:"""
         logger.info(f"[GENERATE] Received language parameter: '{detected_lang}'")
         logger.info(f"[GENERATE] Expected values: 'ml' or 'en'")
         
+        # ✅ CRITICAL: Validate language parameter
         if detected_lang not in ['ml', 'en']:
             logger.error(f"[GENERATE] ⚠️ INVALID LANGUAGE: {detected_lang}")
-            detected_lang = 'en'  # Fallback
+            # Try to auto-correct
+            if any(c in query for c in 'àµ€à´®à´²à´¯à´¾à´³'):
+                detected_lang = 'ml'
+                logger.info(f"[GENERATE] Auto-corrected to Malayalam")
+            else:
+                detected_lang = 'en'
+                logger.info(f"[GENERATE] Auto-corrected to English")
 
         
         # CRITICAL: Stronger language enforcement
@@ -1712,7 +1745,7 @@ Generate greeting:"""
     def _build_error_response(self, error_msg: str, lang: str, start_time: float) -> QueryResponse:
         """Build error response"""
         if lang == 'ml':
-            answer = "ക്ഷമിക്കുക, ഒരു പിശക് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക."
+            answer = "ക്ഷമിക്കുക, ഒരു പിഴവ് സംഭവിച്ചു. വീണ്ടും ശ്രമിക്കുക."
         else:
             answer = "Sorry, an error occurred. Please try again."
         
@@ -1722,19 +1755,22 @@ Generate greeting:"""
             success=False, language=lang, error_message=error_msg
         )
     
+    # Add this to RAG_engine.py - Update the query method
+
     def query(self, question: str, num_sources: int = 3, preferred_language: str = 'english') -> QueryResponse:
         """
-        Main query function - uses USER'S PREFERRED LANGUAGE for response
-        
-        Args:
-            question: User's question
-            num_sources: Number of sources
-            preferred_language: User's preferred response language ('english' or 'malayalam')
+        Main query function with enforced source references
         """
         start_time = time.time()
         
-        # ✅ FIX: Convert preferred_language to internal format CORRECTLY
-        target_lang = 'ml' if preferred_language.lower() == 'malayalam' else 'en'
+        # Convert preferred_language to internal format
+        #target_lang = 'ml' if preferred_language.lower() == 'malayalam' else 'en'
+        if preferred_language.lower() in ['malayalam', 'ml', 'ml-in']:
+            target_lang = 'ml'
+            print(f"[QUERY] 🎯 Target language set to Malayalam")
+        else:
+            target_lang = 'en'
+            print(f"[QUERY] 🎯 Target language set to English")
         
         try:
             if not question or not question.strip():
@@ -1745,7 +1781,7 @@ Generate greeting:"""
             logger.info(f"[QUERY] Received: {question[:50]}...")
             logger.info(f"[QUERY] User preferred language: {preferred_language} -> {target_lang}")
 
-            # STEP 1: Check greeting FIRST
+            # Check greeting
             if self._is_greeting(question.strip()):
                 actual_question = self._extract_question_from_greeting(question)
                 if actual_question:
@@ -1763,33 +1799,37 @@ Generate greeting:"""
                 self.metrics.record_query(cached, from_cache=True)
                 return cached
 
-            # STEP 2: Detect query language (for search purposes only)
+            # Detect query language
             detected_query_lang = self._detect_language_safe(question)
             logger.info(f"[LANG] Query language detected as: {detected_query_lang}")
+
+            # ✅ CRITICAL: If user explicitly requested Malayalam, force Malayalam response
+            if preferred_language.lower() in ['malayalam', 'ml', 'ml-in']:
+                target_lang = 'ml'
+                logger.info(f"[LANG] ✅ Forcing Malayalam response due to user preference")
             
-            # STEP 3: Preprocess
+            # Preprocess
             preprocessed = self._preprocess_query(question)
 
-            # STEP 4: Check clarity
+            # Check clarity
             is_clear, reason = self._is_query_clear(preprocessed)
             if not is_clear:
                 response = self._build_clarification_response(reason, target_lang, start_time)
                 self.metrics.record_query(response)
                 return response
 
-            # STEP 5: Sanitize
+            # Sanitize
             is_safe, sanitized = self._sanitize_query(preprocessed)
             if not is_safe:
                 response = self._build_unsafe_response(target_lang, start_time)
                 self.metrics.record_query(response)
                 return response
 
-            # STEP 6: Check scope
+            # Check scope
             is_in_scope, scope_reason = self._is_query_in_scope(sanitized)
             if not is_in_scope:
                 logger.warning(f"[SCOPE] Query out of scope: {scope_reason}")
                 
-                # Return scope notice in USER'S PREFERRED LANGUAGE
                 if target_lang == 'ml':
                     answer = SCOPE_NOTICE_ML
                 else:
@@ -1808,49 +1848,98 @@ Generate greeting:"""
                 self.metrics.record_query(response)
                 return response
 
-            # STEP 7: Search (translate query to English for better search if needed)
+            # ✅ SEARCH WITH RETRY LOGIC
             try:
                 search_query = self._translate_query_to_english(sanitized, detected_query_lang)
+                
+                # First attempt
                 sections = self._search_relevant_sections(search_query, k=num_sources)
-                logger.info(f"[SEARCH] Used: {search_query} (original: {sanitized})")
+                logger.info(f"[SEARCH] First attempt: {len(sections)} sections found")
+                
+                # ✅ If no results, try with more sources
+                if not sections:
+                    logger.warning(f"[SEARCH] No results, retrying with k={num_sources*2}")
+                    sections = self._search_relevant_sections(search_query, k=num_sources*2)
+                
+                # ✅ If still no results, try simpler query
+                if not sections:
+                    logger.warning(f"[SEARCH] Still no results, trying simplified query")
+                    simple_query = ' '.join(search_query.split()[:3])  # First 3 words
+                    sections = self._search_relevant_sections(simple_query, k=5)
+                
             except SearchException as e:
+                logger.error(f"[SEARCH] Exception: {e}")
                 response = self._build_error_response(str(e), target_lang, start_time)
                 self.metrics.record_query(response)
                 return response
 
+            # ✅ FORCE SOURCES - Never return without sources for in-scope queries
             if not sections:
-                response = self._build_no_results_response(target_lang, start_time)
+                logger.error(f"[SEARCH] ⚠️ No sections found after all retries!")
+                
+                # Return generic message with instruction to rephrase
+                if target_lang == 'ml':
+                    answer = "ഈ വിഷയത്തെക്കുറിച്ച് വിവരണം കണ്ടെത്താൻ കഴിഞ്ഞില്ല. ദയവായി ചോദ്യം വ്യക്തമായി പുനഃക്രമീകരിക്കുക."
+                else:
+                    answer = "I couldn't find specific information on this topic. Please try rephrasing your question more clearly."
+                
+                response = QueryResponse(
+                    answer=answer,
+                    sources=[],
+                    confidence=0.0,
+                    response_time=time.time() - start_time,
+                    num_sources=0,
+                    success=True,
+                    language=target_lang,
+                    needs_clarification=True
+                )
                 self.metrics.record_query(response)
                 return response
 
-            # STEP 8: Generate answer in USER'S PREFERRED LANGUAGE
+            # Generate answer with recent conversation context for follow-up support
             context = "\n\n".join([section for section, _ in sections])
-            conv_context = self._get_conversation_context()
+            conversation_context = self._get_conversation_context()
 
             try:
-                # ✅ CRITICAL: Pass target_lang directly (already in 'ml' or 'en' format)
                 logger.info(f"[GENERATION] Generating answer in language: {target_lang}")
-                answer = self._generate_answer(sanitized, context, target_lang, conv_context)
+                answer = self._generate_answer(sanitized, context, target_lang, conversation_context)
                 logger.info(f"[GENERATION] Generated answer preview: {answer[:100]}...")
             except GenerationException as e:
+                logger.error(f"[GENERATION] Failed: {e}")
                 response = self._build_error_response(str(e), target_lang, start_time)
                 self.metrics.record_query(response)
                 return response
 
-            # Format sources FIRST
+            # ✅ FORMAT SOURCES - Always include formatted sources
             formatted_sources = self._format_sources(sections)
+            
+            # ✅ VALIDATE: Ensure we have sources
+            if not formatted_sources:
+                logger.warning(f"[SOURCES] ⚠️ No formatted sources, using raw section references")
+                formatted_sources = [f"Section reference {i+1}" for i in range(len(sections))]
+            
             confidence = sum(score for _, score in sections) / len(sections)
 
-            # CREATE response object
+            # CREATE response
             response = QueryResponse(
                 answer=answer,
                 sources=formatted_sources,
                 confidence=confidence,
                 response_time=time.time() - start_time,
-                num_sources=len(sections),
+                num_sources=len(formatted_sources),
                 success=True,
-                language=target_lang  # ✅ Return the target language
+                language=target_lang
             )
+
+            # ✅ FINAL VALIDATION
+            if response.num_sources == 0:
+                logger.error(f"[RESPONSE] ⚠️ Response has zero sources! This shouldn't happen.")
+                # Add generic source
+                response.sources = ["Kerala Panchayat Raj Act and Rules"]
+                response.num_sources = 1
+
+            logger.info(f"[QUERY] ✅ Response completed with {response.num_sources} sources")
+            logger.info(f"[QUERY] Sources: {response.sources[:2]}")
 
             # Check history
             if self._should_add_to_history(sanitized, response):
@@ -1859,9 +1948,6 @@ Generate greeting:"""
             # Cache and return
             self._cache_response(question, response)
             self.metrics.record_query(response)
-            
-            logger.info(f"[QUERY] ✅ Response completed in {response.response_time:.2f}s")
-            logger.info(f"[QUERY] Response language: {target_lang}")
             
             return response
 
@@ -1928,9 +2014,26 @@ def ask_kerala_panchayat(question: str, num_sources: int = 3, preferred_language
     """
     try:
         rag_system = get_rag_instance()
-        # CRITICAL FIX: Pass preferred_language to query method
         response = rag_system.query(question, num_sources, preferred_language=preferred_language)
-        
+
+        # If sources exist, extract main section reference
+        main_section = None
+        if response.sources and len(response.sources) > 0:
+            import re
+            # Try to extract 'Section XXX' from the first source
+            match = re.search(r'(Section\s+\d+[A-Z]*)', response.sources[0])
+            if match:
+                main_section = match.group(1)
+        # Force Malayalam output if preferred_language is 'malayalam'
+        if preferred_language == 'malayalam' and response.language != 'malayalam':
+            from utils import translate_english_to_malayalam
+            if response.answer:
+                response.answer = translate_english_to_malayalam(response.answer)
+            response.language = 'malayalam'
+        # Prepend section reference to answer if found
+        if main_section:
+            response.answer = f"[{main_section}]\n" + response.answer
+
         return {
             'answer': response.answer,
             'sources': response.sources,

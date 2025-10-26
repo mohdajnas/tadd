@@ -132,19 +132,17 @@ def chat_api():
     print(f"[CHAT API] Response preview: {response_message[:100]}...")
     print(f"[CHAT API] Number of sources: {num_sources}")
 
-    # CRITICAL: Validate response language purity
-    if detected_language == 'ml':
+    # CRITICAL: Validate response language purity and auto-correct for Malayalam
+    contamination = []
+    if has_malayalam or detected_language == 'ml':
         english_words = re.findall(r'\b[a-zA-Z]{3,}\b', response_message)
         allowed_terms = ['Act', 'Section', 'Rs']
         contamination = [w for w in english_words if w not in allowed_terms]
-        
         if len(contamination) > 3:
             print(f"[CHAT API] ⚠️ Malayalam response contaminated with English: {contamination[:5]}")
-    
-    elif detected_language == 'en':
-        malayalam_chars = re.findall(r'[\u0d00-\u0d7f]+', response_message)
-        if malayalam_chars:
-            print(f"[CHAT API] ⚠️ English response contaminated with Malayalam: {malayalam_chars[:3]}")
+        if len(contamination) > 0:
+            print("[CHAT API] Re-translating contaminated Malayalam response...")
+            response_message = _apply_malayalam_formatting(response_message)
 
     # Build response
     response = {
@@ -172,6 +170,7 @@ def chat_api():
 
 
 # Update the upload_audio endpoint to use detected language more intelligently
+# Update the upload_audio endpoint to use detected language more intelligently
 @api_bp.route('/upload_audio', methods=['POST'])
 @require_login
 def upload_audio():
@@ -184,7 +183,7 @@ def upload_audio():
     if request.is_json and 'audio_data' in request.json:
         audio_data = request.json.get('audio_data')
         browser_transcript = request.json.get('transcript', '')
-        ui_language = request.json.get('ui_language', 'english')  # NEW
+        ui_language = request.json.get('ui_language', 'english')
         
         print(f"[UPLOAD AUDIO] UI language: {ui_language}")
         print(f"[UPLOAD AUDIO] Browser transcript: '{browser_transcript[:100]}...'")
@@ -222,14 +221,20 @@ def upload_audio():
             
             print(f"[UPLOAD AUDIO] Saved: {file_path}")
             
-            # ENHANCED: Smart language detection
+            # ✅ ENHANCED: Smart language detection from transcript
             detected_lang = detect_language_from_browser_transcript(browser_transcript)
             
-            # Fallback to UI language if detection unclear
-            if detected_lang == 'unknown':
-                detected_lang = 'ml-IN' if ui_language == 'malayalam' else 'en-US'
+            print(f"[UPLOAD AUDIO] Detected language from transcript: {detected_lang}")
             
-            print(f"[UPLOAD AUDIO] Final detected language: {detected_lang}")
+            # ✅ CRITICAL: Set preferred response language based on detected audio language
+            if detected_lang.startswith('ml') or detected_lang == 'malayalam':
+                preferred_language = 'malayalam'
+                server_transcribe_lang = 'ml-IN'
+                print(f"[UPLOAD AUDIO] 🎤 Malayalam audio detected → Will respond in Malayalam")
+            else:
+                preferred_language = 'english'
+                server_transcribe_lang = 'en-US'
+                print(f"[UPLOAD AUDIO] 🎤 English audio detected → Will respond in English")
             
             # Server transcription if needed
             server_transcription = None
@@ -237,7 +242,7 @@ def upload_audio():
             
             if not browser_transcript:
                 try:
-                    server_transcription = transcribe_audio(file_path, language=detected_lang)
+                    server_transcription = transcribe_audio(file_path, language=server_transcribe_lang)
                     if server_transcription:
                         final_transcript = server_transcription
                         print(f"[UPLOAD AUDIO] ✅ Server transcription used")
@@ -253,14 +258,68 @@ def upload_audio():
                 language=detected_lang
             )
             
-            return jsonify({
-                'success': True,
-                'message': 'Audio uploaded successfully',
-                'audio_log_id': audio_log_id,
-                'transcription': final_transcript,
-                'detected_language': detected_lang,
-                'ui_language': ui_language
-            })
+            # ✅ DEBUG: Show what we're sending to RAG
+            print("=" * 80)
+            print("[DEBUG] BEFORE RAG CALL:")
+            print(f"  - Transcript: {final_transcript}")
+            print(f"  - Detected audio language: {detected_lang}")
+            print(f"  - Preferred response language: {preferred_language}")  # Should be 'malayalam'
+            print(f"  - UI language: {ui_language}")
+            print("=" * 80)
+            
+            # ✅ Call RAG with correct language preference
+            rag_response = ask_kerala_panchayat(
+                final_transcript,
+                num_sources=3,
+                preferred_language=preferred_language  # 'malayalam' for Malayalam audio
+            )
+            
+            print("=" * 80)
+            print("[DEBUG] AFTER RAG CALL:")
+            print(f"  - Response language: {rag_response.get('language', 'unknown')}")
+            print(f"  - Response preview: {rag_response['answer'][:100]}...")
+            print("=" * 80)
+
+            if rag_response is None or not rag_response.get('success'):
+                error_msg = (
+                    'Please try rephrasing your question.'
+                    if preferred_language == 'english'  # ✅ Use preferred_language
+                    else 'ദയവായി നിങ്ങളുടെ ചോദ്യം പുനഃക്രമീകരിക്കുക.'
+                )
+                return jsonify({
+                    'error': 'Failed to generate response',
+                    'message': error_msg
+                }), 500
+
+            response_message = rag_response['answer']
+            detected_response_language = rag_response.get('language', 'unknown')
+            num_sources = rag_response.get('num_sources', 0)
+
+            # ✅ ONLY apply Malayalam formatting if response is in English but should be Malayalam
+            if (preferred_language == 'malayalam' and 
+                detected_response_language != 'malayalam'):
+                print("[UPLOAD AUDIO] ⚠️ Got English response for Malayalam query, translating...")
+                response_message = _apply_malayalam_formatting(response_message)
+                detected_response_language = 'malayalam'
+
+            response = {
+                "success": True,
+                "message": response_message,          # Bot reply
+                "timestamp": format_timestamp(),      # Add this for UI consistency
+                "language": detected_response_language,
+                "num_sources": num_sources,
+                "ui_language": ui_language,
+                "audio_log_id": audio_log_id,
+                "transcription": final_transcript,
+                "detected_query_language": 'malayalam' if detected_lang.startswith('ml') else 'english',
+            }
+
+            if num_sources > 0 and rag_response.get('sources'):
+                response['source_reference'] = ', '.join(rag_response['sources'][:3])
+            else:
+                response['source_reference'] = None
+
+            return jsonify(response)
             
         except Exception as e:
             print(f"[UPLOAD AUDIO] Error: {e}")
@@ -273,44 +332,75 @@ def upload_audio():
 
 
 def detect_language_from_browser_transcript(transcript):
-    """Detect language from browser transcript"""
+    """
+    Enhanced language detection from browser transcript
+    """
     import re
     
-    if not transcript:
-        return 'unknown'
-    
-    # Check for Malayalam Unicode
-    malayalam_pattern = r'[\u0D00-\u0D7F]'
-    if re.search(malayalam_pattern, transcript):
+    if not transcript or not transcript.strip():
+        print("[LANG DETECT] Empty transcript, defaulting to ml-IN")
         return 'ml-IN'
     
-    # Check for Malayalam keywords
+    transcript = transcript.strip()
+    print(f"[LANG DETECT] Analyzing: '{transcript[:50]}...'")
+    
+    # 1. PRIORITY: Check for Malayalam Unicode characters (U+0D00 to U+0D7F)
+    malayalam_pattern = r'[\u0D00-\u0D7F]'
+    malayalam_chars = len(re.findall(malayalam_pattern, transcript))
+    
+    if malayalam_chars > 0:
+        print(f"[LANG DETECT] ✅ Malayalam detected ({malayalam_chars} Malayalam characters)")
+        return 'ml-IN'
+    
+    # 2. Check for English characters
+    english_pattern = r'[a-zA-Z]'
+    english_chars = len(re.findall(english_pattern, transcript))
+    
+    print(f"[LANG DETECT] Malayalam chars: {malayalam_chars}, English chars: {english_chars}")
+    
+    # 3. Check for common Malayalam words (transliterated or Unicode)
     malayalam_keywords = [
         'namaskaram', 'entha', 'engane', 'panchayat', 'panchayath',
-        'namaskāram', 'enth', 'engane'
+        'sarkar', 'sarkkar', 'anumathi', 'anumati', 'venam', 'vendath',
+        'നമസ്കാരം', 'എന്താണ്', 'എങ്ങനെ', 'പഞ്ചായത്ത്', 
+        'സർക്കാർ', 'അനുമതി', 'വേണം', 'വേണത്'
     ]
     
     transcript_lower = transcript.lower()
-    for keyword in malayalam_keywords:
-        if keyword in transcript_lower:
-            return 'ml-IN'
+    found_malayalam = [kw for kw in malayalam_keywords if kw in transcript_lower]
     
-    # Check for English keywords
+    if found_malayalam:
+        print(f"[LANG DETECT] ✅ Malayalam keywords found: {found_malayalam[:3]}")
+        return 'ml-IN'
+    
+    # 4. Check for common English words
     english_keywords = [
         'hello', 'hi', 'what', 'how', 'where', 'when', 'who', 'why',
-        'the', 'is', 'are', 'can', 'panchayat', 'government'
+        'the', 'is', 'are', 'can', 'could', 'would', 'should',
+        'panchayat', 'government', 'permit', 'certificate'
     ]
     
-    english_count = sum(1 for keyword in english_keywords if keyword in transcript_lower)
-    if english_count >= 2:
+    found_english = [kw for kw in english_keywords if kw in transcript_lower]
+    
+    if len(found_english) >= 2:
+        print(f"[LANG DETECT] ✅ English detected (keywords: {found_english[:3]})")
         return 'en-US'
     
-    # Character ratio check
-    english_chars = len(re.findall(r'[a-zA-Z]', transcript))
-    if english_chars / max(len(transcript), 1) > 0.7:
-        return 'en-US'
+    # 5. Character ratio check
+    total_chars = len(transcript)
+    if total_chars > 0:
+        english_ratio = english_chars / total_chars
+        
+        if english_ratio > 0.7:
+            print(f"[LANG DETECT] ✅ English detected (ratio: {english_ratio:.2f})")
+            return 'en-US'
+        elif english_ratio < 0.3:
+            print(f"[LANG DETECT] ✅ Malayalam detected (low English ratio: {english_ratio:.2f})")
+            return 'ml-IN'
     
-    return 'ml-IN'  # Default to Malayalam
+    # 6. Default: If unclear, check UI language or default to Malayalam
+    print(f"[LANG DETECT] ⚠️ Ambiguous text, defaulting to ml-IN")
+    return 'ml-IN'
 
 
 from flask import Response, stream_with_context
